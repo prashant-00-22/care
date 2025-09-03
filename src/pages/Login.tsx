@@ -1,0 +1,297 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { 
+  Container, 
+  Box, 
+  Typography, 
+  TextField, 
+  Button, 
+  Paper, 
+  Alert,
+  Avatar,
+  Divider,
+  Grid
+} from '@mui/material';
+import LockIcon from '@mui/icons-material/Lock';
+import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
+import DirectionsCarIcon from '@mui/icons-material/DirectionsCar';
+import { useAuth } from '../contexts/AuthContext';
+
+const Login = () => {
+  const navigate = useNavigate();
+  const { login } = useAuth();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+
+    try {
+      await login(email, password);
+      
+      // Redirect based on user type
+      if (email === 'hospital@carecircle.com') {
+        navigate('/hospital-dashboard');
+      } else if (email === 'ambulance@carecircle.com') {
+        navigate('/ambulance-routes');
+      } else {
+        navigate('/');
+      }
+    } catch (error: any) {
+      setError(error.response?.data?.error || 'Login failed');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <Box
+      sx={{
+        minHeight: '100vh',
+        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        py: 4,
+      }}
+    >
+      <Container maxWidth="sm">
+        <Paper 
+          elevation={8} 
+          sx={{ 
+            p: 6, 
+            width: '100%',
+            borderRadius: 4,
+            background: 'rgba(255, 255, 255, 0.95)',
+            backdropFilter: 'blur(10px)',
+            border: '1px solid rgba(255, 255, 255, 0.2)',
+          }}
+        >
+          <Box sx={{ textAlign: 'center', mb: 4 }}>
+            <Avatar
+              sx={{
+                width: 64,
+                height: 64,
+                mx: 'auto',
+                mb: 2,
+                background: 'linear-gradient(45deg, #2563eb 30%, #1d4ed8 90%)',
+                boxShadow: '0 4px 8px rgba(37, 99, 235, 0.3)',
+              }}
+            >
+              <LockIcon />
+            </Avatar>
+            <Typography 
+              variant="h4" 
+              component="h1" 
+              gutterBottom
+              sx={{
+                fontWeight: 700,
+                background: 'linear-gradient(45deg, #2563eb 30%, #1d4ed8 90%)',
+                backgroundClip: 'text',
+                WebkitBackgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+                mb: 1,
+              }}
+            >
+              Welcome Back
+            </Typography>
+            <Typography 
+              variant="body1" 
+              color="text.secondary"
+              sx={{ mb: 3 }}
+            >
+              Sign in to your Care Circle account
+            </Typography>
+          </Box>
+
+          {error && (
+            <Alert 
+              severity="error" 
+              sx={{ 
+                mb: 3,
+                borderRadius: 2,
+                '& .MuiAlert-icon': {
+                  fontSize: 20,
+                },
+              }}
+            >
+              {error}
+            </Alert>
+          )}
+
+          <form onSubmit={handleSubmit}>
+            <TextField
+              label="Email Address"
+              type="email"
+              fullWidth
+              margin="normal"
+              value={email}
+              onChange={e => setEmail(e.target.value)}
+              autoComplete="username"
+              required
+              sx={{
+                '& .MuiOutlinedInput-root': {
+                  borderRadius: 2,
+                  '&:hover .MuiOutlinedInput-notchedOutline': {
+                    borderColor: '#3b82f6',
+                  },
+                  '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                    borderColor: '#2563eb',
+                    borderWidth: '2px',
+                  },
+                },
+                '& .MuiInputLabel-root': {
+                  color: '#64748b',
+                },
+              }}
+            />
+            <TextField
+              label="Password"
+              type="password"
+              fullWidth
+              margin="normal"
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              autoComplete="current-password"
+              required
+              sx={{
+                '& .MuiOutlinedInput-root': {
+                  borderRadius: 2,
+                  '&:hover .MuiOutlinedInput-notchedOutline': {
+                    borderColor: '#3b82f6',
+                  },
+                  '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                    borderColor: '#2563eb',
+                    borderWidth: '2px',
+                  },
+                },
+                '& .MuiInputLabel-root': {
+                  color: '#64748b',
+                },
+              }}
+            />
+            <Button
+              type="submit"
+              variant="contained"
+              fullWidth
+              size="large"
+              disabled={loading}
+              sx={{
+                mt: 4,
+                mb: 3,
+                py: 1.5,
+                borderRadius: 2,
+                background: 'linear-gradient(45deg, #2563eb 30%, #1d4ed8 90%)',
+                boxShadow: '0 4px 8px rgba(37, 99, 235, 0.3)',
+                fontWeight: 600,
+                fontSize: '1rem',
+                '&:hover': {
+                  background: 'linear-gradient(45deg, #1d4ed8 30%, #1e40af 90%)',
+                  boxShadow: '0 6px 12px rgba(37, 99, 235, 0.4)',
+                  transform: 'translateY(-1px)',
+                },
+                '&:disabled': {
+                  background: '#e5e7eb',
+                  color: '#9ca3af',
+                },
+              }}
+            >
+              {loading ? 'Signing in...' : 'Sign In'}
+            </Button>
+          </form>
+
+          <Box sx={{ textAlign: 'center', mb: 3 }}>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+              Don't have an account?
+            </Typography>
+            <Button 
+              onClick={() => navigate('/register')} 
+              sx={{
+                color: '#2563eb',
+                fontWeight: 600,
+                textTransform: 'none',
+                '&:hover': {
+                  backgroundColor: 'rgba(37, 99, 235, 0.08)',
+                  textDecoration: 'underline',
+                },
+              }}
+            >
+              Create a patient account
+            </Button>
+          </Box>
+
+          <Divider sx={{ my: 3 }}>
+            <Typography variant="body2" color="text.secondary">
+              OR
+            </Typography>
+          </Divider>
+
+          <Typography variant="h6" sx={{ textAlign: 'center', mb: 3, color: '#374151' }}>
+            Register as Service Provider
+          </Typography>
+
+          <Grid container spacing={2}>
+            <Grid item xs={12} sm={6}>
+              <Button
+                variant="outlined"
+                fullWidth
+                size="large"
+                startIcon={<LocalHospitalIcon />}
+                onClick={() => navigate('/register-hospital')}
+                sx={{
+                  py: 2,
+                  borderRadius: 2,
+                  borderColor: '#10b981',
+                  color: '#10b981',
+                  fontWeight: 600,
+                  '&:hover': {
+                    borderColor: '#059669',
+                    backgroundColor: 'rgba(16, 185, 129, 0.08)',
+                    transform: 'translateY(-1px)',
+                  },
+                }}
+              >
+                Register Hospital
+              </Button>
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <Button
+                variant="outlined"
+                fullWidth
+                size="large"
+                startIcon={<DirectionsCarIcon />}
+                onClick={() => navigate('/register-ambulance')}
+                sx={{
+                  py: 2,
+                  borderRadius: 2,
+                  borderColor: '#f59e0b',
+                  color: '#f59e0b',
+                  fontWeight: 600,
+                  '&:hover': {
+                    borderColor: '#d97706',
+                    backgroundColor: 'rgba(245, 158, 11, 0.08)',
+                    transform: 'translateY(-1px)',
+                  },
+                }}
+              >
+                Register Ambulance
+              </Button>
+            </Grid>
+          </Grid>
+
+          <Box sx={{ mt: 4, textAlign: 'center' }}>
+            <Typography variant="caption" color="text.secondary">
+              Demo credentials: demo@carecircle.com / password123
+            </Typography>
+          </Box>
+        </Paper>
+      </Container>
+    </Box>
+  );
+};
+
+export default Login; 
