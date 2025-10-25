@@ -1,20 +1,21 @@
 import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import {
   Container,
   Typography,
   Box,
+  Alert,
+  CircularProgress,
+  Button,
+  Paper,
+  IconButton,
+  Tooltip,
+  Tabs,
+  Tab,
   Card,
   CardContent,
   Grid,
-  Alert,
-  CircularProgress,
   Chip,
-  Button,
-  Paper,
-  Divider,
-  IconButton,
-  Tooltip,
 } from '@mui/material';
 import {
   Timeline,
@@ -31,13 +32,14 @@ import {
   AccessTime,
   Person,
   Refresh,
-  MyLocation,
   Phone,
   Message,
   Speed,
   Navigation,
+  Timeline as TimelineIcon,
 } from '@mui/icons-material';
 import axios from 'axios';
+import LiveAmbulanceTracking from '../components/LiveAmbulanceTracking';
 
 interface TrackingData {
   emergency: {
@@ -98,108 +100,85 @@ interface TrackingData {
 
 const EmergencyTracking = () => {
   const { emergencyId } = useParams<{ emergencyId: string }>();
+  const navigate = useNavigate();
   const [trackingData, setTrackingData] = useState<TrackingData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
-  const [showMap, setShowMap] = useState(true);
-
-  useEffect(() => {
-    fetchTrackingData();
-    const interval = setInterval(() => {
-      fetchTrackingData();
-      setLastUpdated(new Date());
-    }, 10000); // Update every 10 seconds
-    return () => clearInterval(interval);
-  }, []);
+  const [activeTab, setActiveTab] = useState(0);
+  const [userLocation, setUserLocation] = useState<{ coordinates: [number, number] } | null>(null);
 
   const fetchTrackingData = async () => {
     try {
-      // Enhanced mock tracking data with more realistic updates
-      const mockTrackingData: TrackingData = {
-        emergency: {
-          id: emergencyId || 'EMG-' + Date.now(),
-          type: 'Medical Emergency',
-          severity: 'High',
-          status: 'active',
-          location: {
-            coordinates: [40.7128, -74.0060],
-            address: {
-              street: '123 Main Street',
-              city: 'New York, NY'
-            }
-          },
-          description: 'Patient experiencing chest pain and shortness of breath',
-          createdAt: new Date().toISOString()
-        },
-        hospital: {
-          id: 'HOSP-001',
-          name: 'City General Hospital',
-          address: {
-            street: '456 Medical Center Drive',
-            city: 'New York, NY'
-          },
-          location: {
-            coordinates: [40.7589, -73.9851]
-          }
-        },
-        ambulance: {
-          id: 'AMB-001',
-          vehicleNumber: 'AMB-001',
-          driver: {
-            name: 'John Smith',
-            phone: '+1 (555) 123-4567'
-          },
-          crew: [
-            { name: 'Sarah Johnson', role: 'Paramedic' },
-            { name: 'Mike Davis', role: 'EMT' }
-          ],
-          location: {
-            coordinates: [40.7505, -73.9934]
-          },
-          status: 'en-route',
-          speed: 45, // mph
-          distance: 0.8 // miles
-        },
-        timeline: [
-          {
-            action: 'Emergency Reported',
-            description: 'Emergency call received and logged',
-            timestamp: new Date(Date.now() - 300000).toISOString(),
-            performedBy: 'System'
-          },
-          {
-            action: 'Ambulance Dispatched',
-            description: 'Ambulance AMB-001 dispatched to location',
-            timestamp: new Date(Date.now() - 240000).toISOString(),
-            performedBy: 'Dispatch Center'
-          },
-          {
-            action: 'Hospital Notified',
-            description: 'City General Hospital emergency room prepared',
-            timestamp: new Date(Date.now() - 180000).toISOString(),
-            performedBy: 'Dispatch Center'
-          },
-          {
-            action: 'Ambulance En Route',
-            description: 'Ambulance is on the way to emergency location',
-            timestamp: new Date(Date.now() - 120000).toISOString(),
-            performedBy: 'John Smith'
-          }
-        ],
-        estimatedArrival: {
-          ambulance: '2 minutes',
-          hospital: '8 minutes'
-        }
-      };
+      if (!emergencyId) return;
       
-      setTrackingData(mockTrackingData);
+      const response = await axios.get(
+        `${process.env.REACT_APP_API_URL || 'http://localhost:5000'}/api/emergency/${emergencyId}`,
+        {
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
+          }
+        }
+      );
+      
+      setTrackingData(response.data as TrackingData);
     } catch (error: any) {
-      setError('Failed to fetch tracking data');
+      setError(error?.response?.data?.error || error?.message || 'Failed to fetch tracking data');
     } finally {
       setLoading(false);
     }
   };
+
+  // If no emergencyId in URL, try to fetch user's latest active emergency and redirect
+  useEffect(() => {
+    const boot = async () => {
+      if (!emergencyId) {
+        try {
+          const response = await axios.get(
+            `${process.env.REACT_APP_API_URL || 'http://localhost:5000'}/api/emergency/user/active`,
+            {
+              headers: {
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+              }
+            }
+          );
+          
+          if (Array.isArray(response.data) && response.data.length > 0) {
+            const first = response.data[0];
+            navigate(`/tracking/${first._id || first.id}`);
+            return;
+          }
+          setError('No active emergencies found for your account.');
+        } catch (e: any) {
+          setError(e?.response?.data?.error || e?.message || 'Unable to load your active emergencies');
+        } finally {
+          setLoading(false);
+        }
+      }
+    };
+    boot();
+  }, [emergencyId, navigate]);
+
+  // Get user location from sessionStorage
+  useEffect(() => {
+    const storedLocation = sessionStorage.getItem('userLocation');
+    if (storedLocation) {
+      try {
+        const parsedLocation = JSON.parse(storedLocation);
+        setUserLocation(parsedLocation);
+      } catch (error) {
+        console.error('Error parsing stored location:', error);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!emergencyId) return;
+    fetchTrackingData();
+    const interval = setInterval(() => {
+      fetchTrackingData();
+    }, 30000); // Update every 30 seconds
+    return () => clearInterval(interval);
+  }, [emergencyId]);
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -232,6 +211,7 @@ const EmergencyTracking = () => {
       window.open(`sms:${trackingData.ambulance.driver.phone}`, '_blank');
     }
   };
+
 
   if (loading && !trackingData) {
     return (
@@ -269,29 +249,22 @@ const EmergencyTracking = () => {
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
           <Box>
             <Typography variant="h3" component="h1" gutterBottom>
-              Real-Time Ambulance Tracking
+              Real-Time Emergency Tracking
             </Typography>
             <Typography variant="h6" color="text.secondary">
               Live tracking of emergency response
             </Typography>
           </Box>
-          <Box sx={{ display: 'flex', gap: 1 }}>
+          <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
             <Tooltip title="Refresh tracking data">
               <IconButton onClick={handleRefresh} disabled={loading}>
                 <Refresh />
               </IconButton>
             </Tooltip>
-            <Button
-              variant="outlined"
-              onClick={() => setShowMap(!showMap)}
-              startIcon={<MyLocation />}
-            >
-              {showMap ? 'Hide Map' : 'Show Map'}
-            </Button>
           </Box>
         </Box>
 
-        {/* Live Status Bar */}
+        {/* Emergency Status Bar */}
         <Paper sx={{ p: 2, mb: 3, backgroundColor: 'primary.main', color: 'white' }}>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <Box>
@@ -299,204 +272,72 @@ const EmergencyTracking = () => {
                 Emergency ID: {trackingData.emergency.id}
               </Typography>
               <Typography variant="body2">
-                Last updated: {lastUpdated.toLocaleTimeString()}
+                Last updated: {new Date().toLocaleTimeString()}
               </Typography>
             </Box>
             <Chip
-              label={`ETA: ${trackingData.estimatedArrival.ambulance}`}
+              label={trackingData.estimatedArrival.ambulance ? `ETA: ${trackingData.estimatedArrival.ambulance}` : 'Tracking active'}
               color="secondary"
               sx={{ color: 'white' }}
             />
           </Box>
         </Paper>
 
-        <Grid container spacing={3}>
-          {/* Live Map Visualization */}
-          {showMap && (
-            <Grid item xs={12}>
+        {/* Tabs for different views */}
+        <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}>
+          <Tabs value={activeTab} onChange={(e, newValue) => setActiveTab(newValue)}>
+            <Tab icon={<Navigation />} label="Live Tracking" />
+            <Tab icon={<TimelineIcon />} label="Timeline" />
+            <Tab icon={<DirectionsCar />} label="Ambulance Details" />
+          </Tabs>
+                        </Box>
+
+        {/* Live Tracking Tab */}
+          {activeTab === 0 && emergencyId && (
+            <LiveAmbulanceTracking 
+              emergencyId={emergencyId} 
+              userLocation={userLocation}
+              onClose={() => setActiveTab(1)}
+            />
+          )}
+
+        {/* Timeline Tab */}
+        {activeTab === 1 && (
               <Card>
                 <CardContent>
                   <Typography variant="h6" gutterBottom>
-                    <Navigation sx={{ mr: 1, verticalAlign: 'middle' }} />
-                    Live Map View
+                <TimelineIcon sx={{ mr: 1, verticalAlign: 'middle' }} />
+                Response Timeline
                   </Typography>
-                  <Box
-                    sx={{
-                      height: 300,
-                      backgroundColor: '#f5f5f5',
-                      borderRadius: 1,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      position: 'relative',
-                      overflow: 'hidden',
-                    }}
-                  >
-                    {/* Mock Map Visualization */}
-                    <Box sx={{ position: 'relative', width: '100%', height: '100%' }}>
-                      {/* Emergency Location */}
-                      <Box
-                        sx={{
-                          position: 'absolute',
-                          left: '30%',
-                          top: '60%',
-                          width: 20,
-                          height: 20,
-                          backgroundColor: 'error.main',
-                          borderRadius: '50%',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          color: 'white',
-                          fontSize: '12px',
-                          fontWeight: 'bold',
-                          zIndex: 3,
-                        }}
-                      >
-                        !
-                      </Box>
-                      
-                      {/* Ambulance Location */}
-                      <Box
-                        sx={{
-                          position: 'absolute',
-                          left: '25%',
-                          top: '50%',
-                          width: 30,
-                          height: 20,
-                          backgroundColor: 'primary.main',
-                          borderRadius: '4px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          color: 'white',
-                          fontSize: '10px',
-                          fontWeight: 'bold',
-                          zIndex: 2,
-                        }}
-                      >
-                        🚑
-                      </Box>
-                      
-                      {/* Hospital Location */}
-                      <Box
-                        sx={{
-                          position: 'absolute',
-                          right: '20%',
-                          top: '30%',
-                          width: 25,
-                          height: 25,
-                          backgroundColor: 'success.main',
-                          borderRadius: '4px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          color: 'white',
-                          fontSize: '12px',
-                          fontWeight: 'bold',
-                          zIndex: 2,
-                        }}
-                      >
-                        🏥
-                      </Box>
-                      
-                      {/* Route Line */}
-                      <Box
-                        sx={{
-                          position: 'absolute',
-                          left: '25%',
-                          top: '55%',
-                          width: '55%',
-                          height: 2,
-                          backgroundColor: 'primary.main',
-                          zIndex: 1,
-                        }}
-                      />
-                      
-                      {/* Labels */}
-                      <Typography
-                        variant="caption"
-                        sx={{
-                          position: 'absolute',
-                          left: '30%',
-                          top: '65%',
-                          color: 'error.main',
-                          fontWeight: 'bold',
-                        }}
-                      >
-                        Emergency
+              <Timeline>
+                {trackingData.timeline.map((item, index) => (
+                  <TimelineItem key={index}>
+                    <TimelineSeparator>
+                      <TimelineDot color="primary" />
+                      {index < trackingData.timeline.length - 1 && <TimelineConnector />}
+                    </TimelineSeparator>
+                    <TimelineContent>
+                      <Typography variant="body1" component="span">
+                        {item.action}
                       </Typography>
-                      <Typography
-                        variant="caption"
-                        sx={{
-                          position: 'absolute',
-                          left: '25%',
-                          top: '45%',
-                          color: 'primary.main',
-                          fontWeight: 'bold',
-                        }}
-                      >
-                        Ambulance
-                      </Typography>
-                      <Typography
-                        variant="caption"
-                        sx={{
-                          position: 'absolute',
-                          right: '20%',
-                          top: '25%',
-                          color: 'success.main',
-                          fontWeight: 'bold',
-                        }}
-                      >
-                        Hospital
-                      </Typography>
-                    </Box>
-                  </Box>
+                          <Typography variant="body2" color="text.secondary">
+                        {item.description}
+                          </Typography>
+                      <Typography variant="caption" color="text.secondary">
+                        {new Date(item.timestamp).toLocaleString()} - {item.performedBy}
+                          </Typography>
+                    </TimelineContent>
+                  </TimelineItem>
+                ))}
+              </Timeline>
                 </CardContent>
               </Card>
-            </Grid>
-          )}
+        )}
 
-          {/* Emergency Status */}
-          <Grid item xs={12} md={6}>
-            <Card>
-              <CardContent>
-                <Typography variant="h6" gutterBottom>
-                  Emergency Details
-                </Typography>
-                <Box sx={{ mb: 2 }}>
-                  <Chip
-                    label={trackingData.emergency.status.toUpperCase()}
-                    color={getStatusColor(trackingData.emergency.status)}
-                    sx={{ mb: 1 }}
-                  />
-                  <Typography variant="body1" gutterBottom>
-                    Type: {trackingData.emergency.type}
-                  </Typography>
-                  <Typography variant="body1" gutterBottom>
-                    Severity: {trackingData.emergency.severity}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    {trackingData.emergency.description}
-                  </Typography>
-                </Box>
-                <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
-                  <LocationOn sx={{ mr: 1 }} />
-                  <Typography variant="body2">
-                    {trackingData.emergency.location.address?.street}, {trackingData.emergency.location.address?.city}
-                  </Typography>
-                </Box>
-                <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                  <AccessTime sx={{ mr: 1 }} />
-                  <Typography variant="body2">
-                    Reported: {new Date(trackingData.emergency.createdAt).toLocaleString()}
-                  </Typography>
-                </Box>
-              </CardContent>
-            </Card>
-          </Grid>
-
-          {/* Enhanced Ambulance Info */}
+        {/* Ambulance Details Tab */}
+        {activeTab === 2 && (
+          <Grid container spacing={3}>
+            {/* Ambulance Info */}
           {trackingData.ambulance && (
             <Grid item xs={12} md={6}>
               <Card>
@@ -523,7 +364,7 @@ const EmergencyTracking = () => {
                   <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
                     <Speed sx={{ mr: 1 }} />
                     <Typography variant="body2">
-                      Speed: {trackingData.ambulance.speed} mph | Distance: {trackingData.ambulance.distance} miles
+                        Speed: {trackingData.ambulance.speed || 0} mph | Distance: {trackingData.ambulance.distance || 0} miles
                     </Typography>
                   </Box>
                   <Chip
@@ -587,41 +428,49 @@ const EmergencyTracking = () => {
             </Grid>
           )}
 
-          {/* Timeline */}
-          <Grid item xs={12}>
-            <Card>
-              <CardContent>
-                <Typography variant="h6" gutterBottom>
-                  Response Timeline
-                </Typography>
-                <Timeline>
-                  {trackingData.timeline.map((item, index) => (
-                    <TimelineItem key={index}>
-                      <TimelineSeparator>
-                        <TimelineDot color="primary" />
-                        {index < trackingData.timeline.length - 1 && <TimelineConnector />}
-                      </TimelineSeparator>
-                      <TimelineContent>
-                        <Typography variant="body1" component="span">
-                          {item.action}
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary">
-                          {item.description}
-                        </Typography>
-                        <Typography variant="caption" color="text.secondary">
-                          {new Date(item.timestamp).toLocaleString()} - {item.performedBy}
-                        </Typography>
-                      </TimelineContent>
-                    </TimelineItem>
-                  ))}
-                </Timeline>
-              </CardContent>
-            </Card>
-          </Grid>
-        </Grid>
+            {/* Emergency Details */}
+            <Grid item xs={12}>
+              <Card>
+                <CardContent>
+                  <Typography variant="h6" gutterBottom>
+                    Emergency Details
+                  </Typography>
+                  <Box sx={{ mb: 2 }}>
+                    <Chip
+                      label={trackingData.emergency.status.toUpperCase()}
+                      color={getStatusColor(trackingData.emergency.status)}
+                      sx={{ mb: 1 }}
+                    />
+                    <Typography variant="body1" gutterBottom>
+                      Type: {trackingData.emergency.type}
+                    </Typography>
+                    <Typography variant="body1" gutterBottom>
+                      Severity: {trackingData.emergency.severity}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      {trackingData.emergency.description}
+                    </Typography>
+                  </Box>
+                  <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                    <LocationOn sx={{ mr: 1 }} />
+                    <Typography variant="body2">
+                      {trackingData.emergency.location.address?.street}, {trackingData.emergency.location.address?.city}
+                    </Typography>
+                  </Box>
+                  <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                    <AccessTime sx={{ mr: 1 }} />
+                    <Typography variant="body2">
+                      Reported: {new Date(trackingData.emergency.createdAt).toLocaleString()}
+                    </Typography>
+                  </Box>
+                </CardContent>
+              </Card>
+            </Grid>
+            </Grid>
+          )}
       </Box>
     </Container>
   );
 };
 
-export default EmergencyTracking; 
+export default EmergencyTracking;

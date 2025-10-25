@@ -52,6 +52,8 @@ const hospitalRoutes = require('./routes/hospitals');
 const ambulanceRoutes = require('./routes/ambulance');
 const userRoutes = require('./routes/users');
 const trackingRoutes = require('./routes/tracking');
+const aiRoutes = require('./routes/ai');
+const securityRoutes = require('./routes/security');
 
 // API routes
 app.use('/api/auth', authRoutes);
@@ -60,6 +62,8 @@ app.use('/api/hospitals', hospitalRoutes);
 app.use('/api/ambulance', ambulanceRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/tracking', trackingRoutes);
+app.use('/api/ai', aiRoutes);
+app.use('/api/security', securityRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
@@ -72,6 +76,7 @@ app.get('/api/health', (req, res) => {
 
 // Real-time emergency tracking
 const activeEmergencies = new Map();
+const liveTrackingSessions = new Map();
 
 io.on('connection', (socket) => {
   console.log('Client connected:', socket.id);
@@ -80,6 +85,44 @@ io.on('connection', (socket) => {
   socket.on('join-emergency', (emergencyId) => {
     socket.join(`emergency-${emergencyId}`);
     console.log(`Client ${socket.id} joined emergency ${emergencyId}`);
+    
+    // Send current tracking data if available
+    const trackingData = activeEmergencies.get(emergencyId);
+    if (trackingData) {
+      socket.emit('tracking-data', trackingData);
+    }
+  });
+
+  // Start live tracking session
+  socket.on('start-live-tracking', (data) => {
+    const { emergencyId, userId } = data;
+    liveTrackingSessions.set(emergencyId, {
+      userId,
+      socketId: socket.id,
+      startTime: new Date(),
+      active: true
+    });
+    
+    socket.join(`live-tracking-${emergencyId}`);
+    console.log(`Live tracking started for emergency ${emergencyId}`);
+    
+    socket.emit('live-tracking-started', {
+      emergencyId,
+      timestamp: new Date()
+    });
+  });
+
+  // Stop live tracking session
+  socket.on('stop-live-tracking', (data) => {
+    const { emergencyId } = data;
+    liveTrackingSessions.delete(emergencyId);
+    socket.leave(`live-tracking-${emergencyId}`);
+    
+    console.log(`Live tracking stopped for emergency ${emergencyId}`);
+    socket.emit('live-tracking-stopped', {
+      emergencyId,
+      timestamp: new Date()
+    });
   });
 
   // Update emergency location
@@ -98,6 +141,31 @@ io.on('connection', (socket) => {
     });
   });
 
+  // Ambulance location update (from ambulance driver)
+  socket.on('ambulance-location-update', (data) => {
+    const { emergencyId, ambulanceId, location, speed, heading } = data;
+    
+    // Update active emergency data
+    const emergencyData = activeEmergencies.get(emergencyId) || {};
+    emergencyData.ambulanceLocation = {
+      coordinates: location,
+      speed,
+      heading,
+      timestamp: new Date()
+    };
+    activeEmergencies.set(emergencyId, emergencyData);
+    
+    // Broadcast to all clients tracking this emergency
+    io.to(`emergency-${emergencyId}`).emit('ambulance-location-update', {
+      emergencyId,
+      ambulanceId,
+      location,
+      speed,
+      heading,
+      timestamp: new Date()
+    });
+  });
+
   // Emergency status updates
   socket.on('emergency-status', (data) => {
     const { emergencyId, status, eta } = data;
@@ -109,9 +177,31 @@ io.on('connection', (socket) => {
     });
   });
 
+  // Request live tracking data
+  socket.on('request-live-data', (data) => {
+    const { emergencyId } = data;
+    const trackingData = activeEmergencies.get(emergencyId);
+    
+    if (trackingData) {
+      socket.emit('live-tracking-data', {
+        emergencyId,
+        data: trackingData,
+        timestamp: new Date()
+      });
+    }
+  });
+
   // Disconnect handling
   socket.on('disconnect', () => {
     console.log('Client disconnected:', socket.id);
+    
+    // Clean up live tracking sessions
+    for (const [emergencyId, session] of liveTrackingSessions.entries()) {
+      if (session.socketId === socket.id) {
+        liveTrackingSessions.delete(emergencyId);
+        console.log(`Cleaned up live tracking session for emergency ${emergencyId}`);
+      }
+    }
   });
 });
 

@@ -1,0 +1,14 @@
+node_modules/
+server/node_modules/
+.cache/
+*.log
+.env
+server/.env
+dist/
+build/
+.next/
+.out/
+coverage/
+npm-cache/
+yarn-cache/
+pnpm-lock.yaml

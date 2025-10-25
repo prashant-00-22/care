@@ -51,6 +51,11 @@ const userSchema = new mongoose.Schema({
     required: true,
     trim: true
   },
+  userType: {
+    type: String,
+    enum: ['patient', 'hospital', 'ambulance', 'admin'],
+    default: 'patient'
+  },
   dateOfBirth: {
     type: Date,
     required: true
@@ -105,6 +110,44 @@ const userSchema = new mongoose.Schema({
   lastLogin: {
     type: Date,
     default: Date.now
+  },
+  securitySettings: {
+    encryption: {
+      enabled: { type: Boolean, default: false },
+      algorithm: { type: String, default: 'AES-256-GCM' },
+      keySize: { type: Number, default: 256 },
+      key: String,
+      lastUpdated: Date
+    },
+    blockchain: {
+      enabled: { type: Boolean, default: false },
+      network: { type: String, default: 'Ethereum' },
+      consensus: { type: String, default: 'Proof of Authority' },
+      lastUpdated: Date
+    },
+    hipaa: {
+      enabled: { type: Boolean, default: false },
+      compliance: { type: String, default: '100%' },
+      lastAudit: Date
+    },
+    privacy: {
+      enabled: { type: Boolean, default: false },
+      anonymization: { type: Boolean, default: false },
+      consent: { type: Boolean, default: false },
+      lastUpdated: Date
+    },
+    biometric: {
+      enabled: { type: Boolean, default: false },
+      type: { type: String, enum: ['fingerprint', 'facial', 'iris', 'voice', 'behavioral'] },
+      data: String, // Hashed biometric data
+      lastUpdated: Date
+    },
+    aiThreatDetection: {
+      enabled: { type: Boolean, default: false },
+      sensitivity: { type: String, enum: ['low', 'medium', 'high'], default: 'medium' },
+      autoResponse: { type: Boolean, default: true },
+      lastUpdated: Date
+    }
   }
 }, {
   timestamps: true

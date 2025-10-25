@@ -194,6 +194,51 @@ emergencySchema.methods.updateStatus = function(newStatus, description = '') {
   return this.save();
 };
 
+// Method to calculate estimated arrival times
+emergencySchema.methods.calculateETA = function(ambulanceLocation, hospitalLocation) {
+  const now = new Date();
+  
+  // Simple ETA calculation based on distance (rough estimate)
+  const calculateDistance = (lat1, lon1, lat2, lon2) => {
+    const R = 6371; // Earth's radius in km
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLon/2) * Math.sin(dLon/2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return R * c;
+  };
+
+  if (ambulanceLocation && this.location.coordinates) {
+    const distance = calculateDistance(
+      ambulanceLocation.coordinates[1], // lat
+      ambulanceLocation.coordinates[0], // lng
+      this.location.coordinates[1],     // lat
+      this.location.coordinates[0]      // lng
+    );
+    
+    // Assume average speed of 60 km/h for ambulance
+    const etaMinutes = Math.round((distance / 60) * 60);
+    this.estimatedArrival.ambulance = new Date(now.getTime() + etaMinutes * 60000);
+  }
+
+  if (hospitalLocation && this.location.coordinates) {
+    const distance = calculateDistance(
+      this.location.coordinates[1],     // lat
+      this.location.coordinates[0],     // lng
+      hospitalLocation.coordinates[1],  // lat
+      hospitalLocation.coordinates[0]   // lng
+    );
+    
+    // Assume average speed of 50 km/h for transport to hospital
+    const etaMinutes = Math.round((distance / 50) * 60);
+    this.estimatedArrival.hospital = new Date(now.getTime() + etaMinutes * 60000);
+  }
+
+  return this.save();
+};
+
 // Method to assign responders
 emergencySchema.methods.assignResponder = function(type, name, id) {
   this.responders.push({

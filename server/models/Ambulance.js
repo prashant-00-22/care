@@ -65,6 +65,38 @@ const ambulanceSchema = new mongoose.Schema({
       default: Date.now
     }
   },
+  locationHistory: [{
+    coordinates: {
+      type: [Number], // [longitude, latitude]
+      required: true
+    },
+    timestamp: {
+      type: Date,
+      default: Date.now
+    },
+    speed: {
+      type: Number,
+      default: 0
+    },
+    heading: {
+      type: Number,
+      default: 0
+    },
+    deviceInfo: {
+      batteryLevel: {
+        type: Number,
+        min: 0,
+        max: 100
+      },
+      isCharging: {
+        type: Boolean
+      },
+      networkType: {
+        type: String,
+        enum: ['unknown', '2g', '3g', '4g', '5g', 'wifi']
+      }
+    }
+  }],
   status: {
     type: String,
     enum: ['available', 'dispatched', 'en-route', 'on-scene', 'transporting', 'at-hospital', 'returning', 'maintenance', 'offline'],
@@ -244,4 +276,4 @@ ambulanceSchema.set('toJSON', {
   virtuals: true
 });
 
-module.exports = mongoose.model('Ambulance', ambulanceSchema); 
+module.exports = mongoose.model('Ambulance', ambulanceSchema);

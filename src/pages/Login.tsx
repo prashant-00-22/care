@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-  Container, 
-  Box, 
-  Typography, 
-  TextField, 
-  Button, 
-  Paper, 
+import {
+  Container,
+  Box,
+  Typography,
+  TextField,
+  Button,
+  Paper,
   Alert,
   Avatar,
   Divider,
@@ -32,7 +32,7 @@ const Login = () => {
 
     try {
       await login(email, password);
-      
+
       // Redirect based on user type
       if (email === 'hospital@carecircle.com') {
         navigate('/hospital-dashboard');
@@ -57,18 +57,70 @@ const Login = () => {
         alignItems: 'center',
         justifyContent: 'center',
         py: 4,
+        position: 'relative',
+        overflow: 'hidden',
       }}
     >
+      {/* Particle Background */}
+      <Box className="particles-container">
+        <Box className="particle" />
+        <Box className="particle" />
+        <Box className="particle" />
+        <Box className="particle" />
+        <Box className="particle" />
+        <Box className="particle" />
+        <Box className="particle" />
+        <Box className="particle" />
+        <Box className="particle" />
+      </Box>
+
+      {/* Decorative Elements */}
+      <Box sx={{
+        position: 'absolute',
+        top: '10%',
+        left: '10%',
+        width: 200,
+        height: 200,
+        borderRadius: '50%',
+        background: 'rgba(255, 255, 255, 0.1)',
+        filter: 'blur(40px)',
+        animation: 'float 6s ease-in-out infinite',
+      }} />
+      <Box sx={{
+        position: 'absolute',
+        bottom: '10%',
+        right: '10%',
+        width: 150,
+        height: 150,
+        borderRadius: '50%',
+        background: 'rgba(255, 255, 255, 0.08)',
+        filter: 'blur(30px)',
+        animation: 'float 8s ease-in-out infinite reverse',
+      }} />
+
       <Container maxWidth="sm">
-        <Paper 
-          elevation={8} 
-          sx={{ 
-            p: 6, 
+        <Paper
+          elevation={8}
+          className="glass-card-strong"
+          sx={{
+            p: 6,
             width: '100%',
             borderRadius: 4,
             background: 'rgba(255, 255, 255, 0.95)',
-            backdropFilter: 'blur(10px)',
+            backdropFilter: 'blur(20px)',
             border: '1px solid rgba(255, 255, 255, 0.2)',
+            animation: 'slide-in-up 0.8s ease-out',
+            position: 'relative',
+            overflow: 'hidden',
+            '&::before': {
+              content: '""',
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              height: '2px',
+              background: 'linear-gradient(90deg, #667eea, #764ba2)',
+            },
           }}
         >
           <Box sx={{ textAlign: 'center', mb: 4 }}>
@@ -80,27 +132,25 @@ const Login = () => {
                 mb: 2,
                 background: 'linear-gradient(45deg, #2563eb 30%, #1d4ed8 90%)',
                 boxShadow: '0 4px 8px rgba(37, 99, 235, 0.3)',
+                animation: 'pulse-glow 2s ease-in-out infinite',
               }}
             >
               <LockIcon />
             </Avatar>
-            <Typography 
-              variant="h4" 
-              component="h1" 
+            <Typography
+              variant="h4"
+              component="h1"
               gutterBottom
+              className="gradient-text-primary"
               sx={{
                 fontWeight: 700,
-                background: 'linear-gradient(45deg, #2563eb 30%, #1d4ed8 90%)',
-                backgroundClip: 'text',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
                 mb: 1,
               }}
             >
               Welcome Back
             </Typography>
-            <Typography 
-              variant="body1" 
+            <Typography
+              variant="body1"
               color="text.secondary"
               sx={{ mb: 3 }}
             >
@@ -109,9 +159,9 @@ const Login = () => {
           </Box>
 
           {error && (
-            <Alert 
-              severity="error" 
-              sx={{ 
+            <Alert
+              severity="error"
+              sx={{
                 mb: 3,
                 borderRadius: 2,
                 '& .MuiAlert-icon': {
@@ -133,9 +183,11 @@ const Login = () => {
               onChange={e => setEmail(e.target.value)}
               autoComplete="username"
               required
+              className="input-focus"
               sx={{
                 '& .MuiOutlinedInput-root': {
                   borderRadius: 2,
+                  transition: 'all 0.3s ease',
                   '&:hover .MuiOutlinedInput-notchedOutline': {
                     borderColor: '#3b82f6',
                   },
@@ -146,6 +198,7 @@ const Login = () => {
                 },
                 '& .MuiInputLabel-root': {
                   color: '#64748b',
+                  transition: 'all 0.3s ease',
                 },
               }}
             />
@@ -158,9 +211,11 @@ const Login = () => {
               onChange={e => setPassword(e.target.value)}
               autoComplete="current-password"
               required
+              className="input-focus"
               sx={{
                 '& .MuiOutlinedInput-root': {
                   borderRadius: 2,
+                  transition: 'all 0.3s ease',
                   '&:hover .MuiOutlinedInput-notchedOutline': {
                     borderColor: '#3b82f6',
                   },
@@ -171,6 +226,7 @@ const Login = () => {
                 },
                 '& .MuiInputLabel-root': {
                   color: '#64748b',
+                  transition: 'all 0.3s ease',
                 },
               }}
             />
@@ -180,6 +236,7 @@ const Login = () => {
               fullWidth
               size="large"
               disabled={loading}
+              className="btn-advanced"
               sx={{
                 mt: 4,
                 mb: 3,
@@ -189,10 +246,12 @@ const Login = () => {
                 boxShadow: '0 4px 8px rgba(37, 99, 235, 0.3)',
                 fontWeight: 600,
                 fontSize: '1rem',
+                position: 'relative',
+                overflow: 'hidden',
                 '&:hover': {
                   background: 'linear-gradient(45deg, #1d4ed8 30%, #1e40af 90%)',
                   boxShadow: '0 6px 12px rgba(37, 99, 235, 0.4)',
-                  transform: 'translateY(-1px)',
+                  transform: 'translateY(-2px)',
                 },
                 '&:disabled': {
                   background: '#e5e7eb',
@@ -208,15 +267,17 @@ const Login = () => {
             <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
               Don't have an account?
             </Typography>
-            <Button 
-              onClick={() => navigate('/register')} 
+            <Button
+              onClick={() => navigate('/register')}
               sx={{
                 color: '#2563eb',
                 fontWeight: 600,
                 textTransform: 'none',
+                transition: 'all 0.3s ease',
                 '&:hover': {
                   backgroundColor: 'rgba(37, 99, 235, 0.08)',
                   textDecoration: 'underline',
+                  transform: 'translateY(-1px)',
                 },
               }}
             >
@@ -242,16 +303,19 @@ const Login = () => {
                 size="large"
                 startIcon={<LocalHospitalIcon />}
                 onClick={() => navigate('/register-hospital')}
+                className="btn-advanced"
                 sx={{
                   py: 2,
                   borderRadius: 2,
                   borderColor: '#10b981',
                   color: '#10b981',
                   fontWeight: 600,
+                  transition: 'all 0.3s ease',
                   '&:hover': {
                     borderColor: '#059669',
                     backgroundColor: 'rgba(16, 185, 129, 0.08)',
-                    transform: 'translateY(-1px)',
+                    transform: 'translateY(-2px)',
+                    boxShadow: '0 4px 8px rgba(16, 185, 129, 0.2)',
                   },
                 }}
               >
@@ -265,16 +329,19 @@ const Login = () => {
                 size="large"
                 startIcon={<DirectionsCarIcon />}
                 onClick={() => navigate('/register-ambulance')}
+                className="btn-advanced"
                 sx={{
                   py: 2,
                   borderRadius: 2,
                   borderColor: '#f59e0b',
                   color: '#f59e0b',
                   fontWeight: 600,
+                  transition: 'all 0.3s ease',
                   '&:hover': {
                     borderColor: '#d97706',
                     backgroundColor: 'rgba(245, 158, 11, 0.08)',
-                    transform: 'translateY(-1px)',
+                    transform: 'translateY(-2px)',
+                    boxShadow: '0 4px 8px rgba(245, 158, 11, 0.2)',
                   },
                 }}
               >
@@ -294,4 +361,4 @@ const Login = () => {
   );
 };
 
-export default Login; 
+export default Login;

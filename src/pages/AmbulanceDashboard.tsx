@@ -7,7 +7,6 @@ import {
   Grid,
   Card,
   CardContent,
-  CardActions,
   Button,
   Chip,
   Table,
@@ -23,30 +22,24 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
-  TextField,
   FormControl,
   InputLabel,
   Select,
   MenuItem,
-  List,
-  ListItem,
-  ListItemText,
-  ListItemIcon,
+  Tabs,
+  Tab,
 } from '@mui/material';
 import {
   DirectionsCar as AmbulanceIcon,
   CheckCircle as CheckIcon,
   Cancel as CancelIcon,
   Visibility as ViewIcon,
-  Edit as EditIcon,
-  LocationOn as LocationIcon,
-  AccessTime as TimeIcon,
-  Person as PersonIcon,
-  Phone as PhoneIcon,
-  LocalHospital as HospitalIcon,
   Update as UpdateIcon,
   Warning as WarningIcon,
+  MyLocation as LiveLocationIcon,
+  Route as RouteIcon,
 } from '@mui/icons-material';
+import LiveLocationUpdater from '../components/LiveLocationUpdater';
 
 interface EmergencyRequest {
   id: string;
@@ -91,6 +84,7 @@ const AmbulanceDashboard = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [statusDialogOpen, setStatusDialogOpen] = useState(false);
   const [newStatus, setNewStatus] = useState('available');
+  const [activeTab, setActiveTab] = useState(0);
 
   useEffect(() => {
     // Mock data - in real app, this would fetch from API
@@ -300,7 +294,19 @@ const AmbulanceDashboard = () => {
           </Grid>
         </Grid>
 
-        {/* Action Buttons */}
+        {/* Tabs for different views */}
+        <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}>
+          <Tabs value={activeTab} onChange={(e, newValue) => setActiveTab(newValue)}>
+            <Tab icon={<AmbulanceIcon />} label="Emergency Requests" />
+            <Tab icon={<LiveLocationIcon />} label="Live Location" />
+            <Tab icon={<RouteIcon />} label="Route Tracking" />
+          </Tabs>
+        </Box>
+
+        {/* Emergency Requests Tab */}
+        {activeTab === 0 && (
+          <>
+            {/* Action Buttons */}
         <Box sx={{ mb: 3 }}>
           <Button
             variant="contained"
@@ -554,6 +560,43 @@ const AmbulanceDashboard = () => {
             </Button>
           </DialogActions>
         </Dialog>
+          </>
+        )}
+
+        {/* Live Location Tab */}
+        {activeTab === 1 && (
+          <Grid container spacing={3}>
+            <Grid item xs={12}>
+              <LiveLocationUpdater
+                ambulanceId="ambulance-123"
+                emergencyId={selectedRequest?.id}
+                onLocationUpdate={(location) => {
+                  console.log('Location updated:', location);
+                }}
+              />
+            </Grid>
+          </Grid>
+        )}
+
+        {/* Route Tracking Tab */}
+        {activeTab === 2 && (
+          <Grid container spacing={3}>
+            <Grid item xs={12}>
+              <Card>
+                <CardContent>
+                  <Typography variant="h6" gutterBottom>
+                    <RouteIcon sx={{ mr: 1, verticalAlign: 'middle' }} />
+                    Route Tracking & History
+                  </Typography>
+                  <Alert severity="info">
+                    Route tracking features will be available when you have an active emergency assignment.
+                    Your location history and route data will be displayed here.
+                  </Alert>
+                </CardContent>
+              </Card>
+            </Grid>
+          </Grid>
+        )}
       </Box>
     </Container>
   );

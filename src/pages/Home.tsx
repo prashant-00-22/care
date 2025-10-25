@@ -7,7 +7,6 @@ import {
   CardContent,
   Button,
   Box,
-  Chip,
   Avatar,
   Dialog,
   DialogTitle,
@@ -17,11 +16,8 @@ import {
   ListItem,
   ListItemIcon,
   ListItemText,
-  Divider,
   Alert,
   Snackbar,
-  IconButton,
-  Tooltip,
 } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
@@ -37,26 +33,13 @@ import SecurityIcon from '@mui/icons-material/Security';
 import SpeedIcon from '@mui/icons-material/Speed';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import PhoneIcon from '@mui/icons-material/Phone';
-import EmailIcon from '@mui/icons-material/Email';
 import ChatIcon from '@mui/icons-material/Chat';
-import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
-import ShieldIcon from '@mui/icons-material/Shield';
-import LockIcon from '@mui/icons-material/Lock';
-import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
-import InfoIcon from '@mui/icons-material/Info';
-import AccessTimeIcon from '@mui/icons-material/AccessTime';
-import LocalPhoneIcon from '@mui/icons-material/LocalPhone';
-import DirectionsIcon from '@mui/icons-material/Directions';
+import WarningIcon from '@mui/icons-material/Warning';
+import InnovationFeatures from '../components/InnovationFeatures';
 
-import NotificationsIcon from '@mui/icons-material/Notifications';
-import MapIcon from '@mui/icons-material/Map';
-import ScheduleIcon from '@mui/icons-material/Schedule';
-import StarIcon from '@mui/icons-material/Star';
-import PeopleIcon from '@mui/icons-material/People';
-
-const Home = () => {
+export default function Home() {
   const navigate = useNavigate();
-  const [selectedFeature, setSelectedFeature] = useState<string | null>(null);
+
   const [showSupportDialog, setShowSupportDialog] = useState(false);
   const [showSnackbar, setShowSnackbar] = useState(false);
   const [snackbarMessage, setSnackbarMessage] = useState('');
@@ -231,7 +214,7 @@ const Home = () => {
     {
       id: 'real-time-tracking',
       title: 'Real-time Tracking',
-      icon: <LocationOnOutlinedIcon />,
+      icon: <LocationOnIcon />,
       color: 'secondary',
       description: 'Live location tracking for emergency services',
       features: [
@@ -283,14 +266,14 @@ const Home = () => {
         'Data retention policies'
       ],
       action: () => {
-        setSnackbarMessage('Security features active! Your data is protected.');
+        navigate('/advanced-security');
+        setSnackbarMessage('Advanced Security page opened! Explore our security features.');
         setShowSnackbar(true);
       }
     }
   ];
 
   const handleFeatureClick = (feature: any) => {
-    setSelectedFeature(feature.id);
     feature.action();
   };
 
@@ -299,7 +282,6 @@ const Home = () => {
   };
 
   const handleCloseDialog = () => {
-    setSelectedFeature(null);
     setShowSupportDialog(false);
   };
 
@@ -313,78 +295,164 @@ const Home = () => {
   };
 
   return (
-    <Box sx={{ minHeight: '100vh', background: '#f8fafc' }}>
+    <Box sx={{ minHeight: '100vh', backgroundColor: 'background.default' }}>
       {/* Hero Section */}
       <Box
         sx={{
-          background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+          background: 'linear-gradient(135deg, #1976d2 0%, #1565c0 100%)',
+          color: 'white',
           py: 8,
-          mb: 6,
+          px: 3,
+          textAlign: 'center',
         }}
       >
         <Container maxWidth="lg">
-          <Box sx={{ textAlign: 'center', color: 'white' }}>
-            <Typography 
-              variant="h2" 
-              component="h1" 
-              gutterBottom
-              sx={{
-                fontWeight: 800,
-                mb: 2,
-                textShadow: '0 2px 4px rgba(0,0,0,0.1)',
-              }}
-            >
-              Care Circle
-            </Typography>
-            <Typography 
-              variant="h5" 
-              sx={{ 
-                mb: 4, 
-                opacity: 0.9,
-                fontWeight: 400,
-              }}
-            >
-              Fast Care When You Need It Most
-            </Typography>
+          <Typography variant="h2" component="h1" gutterBottom sx={{ fontWeight: 800 }}>
+            Welcome to Care Circle
+          </Typography>
+          <Typography variant="h5" sx={{ mb: 4, opacity: 0.9 }}>
+            Advanced Healthcare Technology for Emergency Response
+          </Typography>
+          <Box sx={{ display: 'flex', gap: 2, justifyContent: 'center', flexWrap: 'wrap' }}>
             <Button
               variant="contained"
               size="large"
+              color="secondary"
               onClick={() => navigate('/emergency')}
               sx={{
+                px: 4,
                 py: 2,
-                px: 6,
-                borderRadius: 3,
                 fontSize: '1.1rem',
                 fontWeight: 600,
-                background: 'rgba(255, 255, 255, 0.2)',
-                backdropFilter: 'blur(10px)',
-                border: '1px solid rgba(255, 255, 255, 0.3)',
-                color: 'white',
+                borderRadius: 3,
+                boxShadow: '0 4px 12px rgba(56, 142, 60, 0.3)',
                 '&:hover': {
-                  background: 'rgba(255, 255, 255, 0.3)',
+                  boxShadow: '0 6px 20px rgba(56, 142, 60, 0.4)',
                   transform: 'translateY(-2px)',
-                  boxShadow: '0 8px 16px rgba(0,0,0,0.2)',
                 },
               }}
             >
+              <WarningIcon sx={{ mr: 1 }} />
               Emergency SOS
+            </Button>
+            <Button
+              variant="outlined"
+              size="large"
+              onClick={() => navigate('/register')}
+              sx={{
+                px: 4,
+                py: 2,
+                fontSize: '1.1rem',
+                fontWeight: 600,
+                borderRadius: 3,
+                borderColor: 'white',
+                color: 'white',
+                '&:hover': {
+                  borderColor: 'white',
+                  backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                  transform: 'translateY(-2px)',
+                },
+              }}
+            >
+              Get Started
             </Button>
           </Box>
         </Container>
       </Box>
 
+        {/* Stats Section */}
+        <Box sx={{ mb: 8 }}>
+          <Typography
+            variant="h3"
+            component="h2"
+            gutterBottom
+            className="gradient-text"
+            sx={{
+              textAlign: 'center',
+              fontWeight: 700,
+              mb: 6,
+            }}
+          >
+            Impact Statistics
+          </Typography>
+          <Grid container spacing={4}>
+            {[
+              { value: '99.9%', label: 'Uptime & Reliability', description: 'System availability', color: '#00d4ff' },
+              { value: '3 min', label: 'Avg. Response Time', description: 'Emergency dispatch', color: '#9d4edd' },
+              { value: '200+', label: 'Partner Hospitals', description: 'Medical facilities', color: '#ff0080' },
+              { value: '50+', label: 'Active Ambulances', description: 'Emergency vehicles', color: '#00ff88' }
+            ].map((stat, index) => (
+              <Grid item xs={12} sm={6} md={3} key={index}>
+                <Card
+                  className="glass-card-strong"
+                  sx={{
+                    textAlign: 'center',
+                    p: 4,
+                    cursor: 'pointer',
+                    background: `linear-gradient(135deg, ${stat.color}12 0%, ${stat.color}06 100%)`,
+                    border: `1px solid ${stat.color}25`,
+                    boxShadow: `0 8px 32px ${stat.color}15`,
+                    transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+                    '&:hover': {
+                      transform: 'translateY(-8px) scale(1.02)',
+                      boxShadow: `0 0 60px ${stat.color}30, 0 20px 40px rgba(0, 0, 0, 0.4)`,
+                      border: `1px solid ${stat.color}40`,
+                      animation: 'hologram 2s ease-in-out infinite',
+                    },
+                  }}
+                >
+                  <Typography
+                    variant="h3"
+                    component="div"
+                    className="counter"
+                    sx={{
+                      fontWeight: 800,
+                      color: stat.color,
+                      mb: 1,
+                      fontSize: '2.5rem',
+                      textShadow: `0 0 20px ${stat.color}80`,
+                      animation: 'neon-pulse 3s ease-in-out infinite',
+                    }}
+                  >
+                    {stat.value}
+                  </Typography>
+                  <Typography
+                    variant="h6"
+                    sx={{
+                      fontWeight: 600,
+                      color: '#ffffff',
+                      mb: 1,
+                      textShadow: `0 0 10px ${stat.color}60`,
+                    }}
+                  >
+                    {stat.label}
+                  </Typography>
+                  <Typography
+                    sx={{
+                      fontSize: '0.9rem',
+                      color: '#b0b0b0',
+                    }}
+                  >
+                    {stat.description}
+                  </Typography>
+                </Card>
+              </Grid>
+            ))}
+          </Grid>
+        </Box>
+
       <Container maxWidth="lg">
         {/* Enhanced Features Section */}
         <Box sx={{ mb: 8 }}>
-          <Typography 
-            variant="h3" 
-            component="h2" 
+          <Typography
+            variant="h3"
+            component="h2"
             gutterBottom
-            sx={{ 
-              textAlign: 'center', 
+            className="gradient-text"
+            sx={{
+              textAlign: 'center',
               fontWeight: 700,
               mb: 6,
-              color: '#1e293b',
             }}
           >
             Our Services
@@ -394,6 +462,7 @@ const Home = () => {
               <Grid item xs={12} sm={6} md={3} key={index}>
                 <Card
                   onClick={() => handleServiceClick(feature)}
+                  className="glass-card card-3d"
                   sx={{
                     height: '100%',
                     display: 'flex',
@@ -401,13 +470,14 @@ const Home = () => {
                     alignItems: 'center',
                     textAlign: 'center',
                     p: 3,
-                    borderRadius: 3,
                     cursor: 'pointer',
-                    boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
-                    transition: 'all 0.3s ease-in-out',
+                    background: `linear-gradient(135deg, ${feature.color}15 0%, ${feature.color}08 100%)`,
+                    border: `1px solid ${feature.color}30`,
+                    boxShadow: `0 8px 32px ${feature.color}20`,
                     '&:hover': {
-                      transform: 'translateY(-8px)',
-                      boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
+                      transform: 'translateY(-12px) rotateX(8deg) rotateY(-4deg)',
+                      boxShadow: `0 0 50px ${feature.color}40, 0 25px 50px rgba(0, 0, 0, 0.3)`,
+                      border: `1px solid ${feature.color}50`,
                     },
                   }}
                 >
@@ -417,27 +487,32 @@ const Home = () => {
                       height: 80,
                       mb: 2,
                       background: feature.gradient,
-                      boxShadow: `0 4px 8px ${feature.color}40`,
+                      boxShadow: `0 0 30px ${feature.color}60`,
+                      animation: 'pulse-glow 3s ease-in-out infinite',
                     }}
                   >
                     {feature.icon}
                   </Avatar>
                   <CardContent sx={{ p: 0, width: '100%' }}>
-                    <Typography 
-                      gutterBottom 
-                      variant="h6" 
+                    <Typography
+                      gutterBottom
+                      variant="h6"
                       component="h3"
-                      sx={{ 
+                      sx={{
                         fontWeight: 600,
-                        color: '#1e293b',
+                        color: '#ffffff',
                         mb: 1,
+                        textShadow: `0 0 10px ${feature.color}80`,
                       }}
                     >
                       {feature.title}
                     </Typography>
-                    <Typography 
-                      color="text.secondary"
-                      sx={{ lineHeight: 1.6, mb: 2 }}
+                    <Typography
+                      sx={{
+                        lineHeight: 1.6,
+                        mb: 2,
+                        color: '#b0b0b0',
+                      }}
                     >
                       {feature.description}
                     </Typography>
@@ -447,9 +522,13 @@ const Home = () => {
                       sx={{
                         color: feature.color,
                         borderColor: feature.color,
+                        background: `${feature.color}10`,
+                        backdropFilter: 'blur(10px)',
                         '&:hover': {
                           borderColor: feature.color,
-                          backgroundColor: `${feature.color}10`,
+                          background: `${feature.color}20`,
+                          boxShadow: `0 0 20px ${feature.color}50`,
+                          transform: 'scale(1.05)',
                         },
                       }}
                     >
@@ -464,14 +543,14 @@ const Home = () => {
 
         {/* Quick Actions Section */}
         <Box sx={{ mb: 8 }}>
-          <Typography 
-            variant="h4" 
+          <Typography
+            variant="h4"
             gutterBottom
-            sx={{ 
-              textAlign: 'center', 
+            className="gradient-text"
+            sx={{
+              textAlign: 'center',
               fontWeight: 700,
               mb: 4,
-              color: '#1e293b',
             }}
           >
             Quick Actions
@@ -481,15 +560,18 @@ const Home = () => {
               <Grid item xs={12} sm={6} md={3} key={index}>
                 <Card
                   onClick={() => navigate(action.route)}
+                  className="glass-card card-3d"
                   sx={{
                     cursor: 'pointer',
                     p: 3,
-                    borderRadius: 3,
                     textAlign: 'center',
-                    transition: 'all 0.3s ease-in-out',
+                    background: `linear-gradient(135deg, ${action.color}15 0%, ${action.color}08 100%)`,
+                    border: `1px solid ${action.color}30`,
+                    boxShadow: `0 8px 32px ${action.color}20`,
                     '&:hover': {
-                      transform: 'translateY(-4px)',
-                      boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+                      transform: 'translateY(-8px) rotateX(5deg) rotateY(-5deg)',
+                      boxShadow: `0 0 40px ${action.color}40, 0 20px 40px rgba(0, 0, 0, 0.3)`,
+                      border: `1px solid ${action.color}50`,
                     },
                   }}
                 >
@@ -499,17 +581,19 @@ const Home = () => {
                       mb: 2,
                       '& svg': {
                         fontSize: 40,
+                        filter: `drop-shadow(0 0 10px ${action.color}60)`,
                       },
                     }}
                   >
                     {action.icon}
                   </Box>
-                  <Typography 
-                    variant="h6" 
+                  <Typography
+                    variant="h6"
                     component="h3"
-                    sx={{ 
+                    sx={{
                       fontWeight: 600,
-                      color: '#1e293b',
+                      color: '#ffffff',
+                      textShadow: `0 0 10px ${action.color}80`,
                     }}
                   >
                     {action.title}
@@ -522,52 +606,51 @@ const Home = () => {
 
         {/* Enhanced Why Choose Care Circle Section */}
         <Box sx={{ textAlign: 'center', mb: 8 }}>
-          <Typography 
-            variant="h4" 
+          <Typography
+            variant="h4"
             gutterBottom
-            sx={{ 
+            className="gradient-text"
+            sx={{
               fontWeight: 700,
               mb: 3,
-              color: '#1e293b',
             }}
           >
             Why Choose Care Circle?
           </Typography>
-          <Typography 
-            variant="body1" 
-            color="text.secondary" 
+          <Typography
+            variant="body1"
             paragraph
-            sx={{ 
+            sx={{
               maxWidth: 800,
               mx: 'auto',
               lineHeight: 1.8,
               fontSize: '1.1rem',
               mb: 4,
+              color: '#b0b0b0',
             }}
           >
-            In emergencies, every second counts. Care Circle ensures you get the help you need,
-            when you need it most. Our platform connects you instantly to emergency services,
-            hospitals, and ambulances, making healthcare accessible at the touch of a button.
+            Experience the future of healthcare with cutting-edge AI technology. Care Circle revolutionizes emergency response through intelligent coordination, predictive analytics, and real-time innovation. Our next-generation platform connects you instantly to emergency services, hospitals, and ambulances, making healthcare accessible at the touch of a button.
           </Typography>
-          
+
           {/* Interactive Feature Cards */}
           <Grid container spacing={3} sx={{ mt: 4 }}>
             {whyChooseFeatures.map((feature) => (
               <Grid item xs={12} sm={6} md={3} key={feature.id}>
                 <Card
                   onClick={() => handleFeatureClick(feature)}
+                  className="glass-card card-3d"
                   sx={{
                     cursor: 'pointer',
                     p: 3,
-                    borderRadius: 3,
                     textAlign: 'center',
-                    transition: 'all 0.3s ease-in-out',
-                    border: selectedFeature === feature.id ? '2px solid' : 'none',
-                    borderColor: `${feature.color}.main`,
+                    background: `linear-gradient(135deg, ${feature.color === 'primary' ? '#00d4ff' : feature.color === 'secondary' ? '#9d4edd' : feature.color === 'success' ? '#00ff88' : '#ff0080'}15 0%, ${feature.color === 'primary' ? '#00d4ff' : feature.color === 'secondary' ? '#9d4edd' : feature.color === 'success' ? '#00ff88' : '#ff0080'}08 100%)`,
+                    border: `1px solid ${feature.color === 'primary' ? '#00d4ff' : feature.color === 'secondary' ? '#9d4edd' : feature.color === 'success' ? '#00ff88' : '#ff0080'}30`,
+                    boxShadow: `0 8px 32px ${feature.color === 'primary' ? '#00d4ff' : feature.color === 'secondary' ? '#9d4edd' : feature.color === 'success' ? '#00ff88' : '#ff0080'}20`,
+                    transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
                     '&:hover': {
-                      transform: 'translateY(-8px)',
-                      boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)',
-                      borderColor: `${feature.color}.dark`,
+                      transform: 'translateY(-12px) rotateX(8deg) rotateY(-4deg)',
+                      boxShadow: `0 0 50px ${feature.color === 'primary' ? '#00d4ff' : feature.color === 'secondary' ? '#9d4edd' : feature.color === 'success' ? '#00ff88' : '#ff0080'}40, 0 25px 50px rgba(0, 0, 0, 0.3)`,
+                      border: `1px solid ${feature.color === 'primary' ? '#00d4ff' : feature.color === 'secondary' ? '#9d4edd' : feature.color === 'success' ? '#00ff88' : '#ff0080'}50`,
                     },
                   }}
                 >
@@ -577,30 +660,31 @@ const Home = () => {
                       height: 60,
                       mb: 2,
                       mx: 'auto',
-                      bgcolor: `${feature.color}.main`,
-                      '&:hover': {
-                        bgcolor: `${feature.color}.dark`,
-                      },
+                      bgcolor: `${feature.color === 'primary' ? '#00d4ff' : feature.color === 'secondary' ? '#9d4edd' : feature.color === 'success' ? '#00ff88' : '#ff0080'}20`,
+                      color: feature.color === 'primary' ? '#00d4ff' : feature.color === 'secondary' ? '#9d4edd' : feature.color === 'success' ? '#00ff88' : '#ff0080',
+                      boxShadow: `0 0 20px ${feature.color === 'primary' ? '#00d4ff' : feature.color === 'secondary' ? '#9d4edd' : feature.color === 'success' ? '#00ff88' : '#ff0080'}60`,
+                      animation: 'pulse-glow 3s ease-in-out infinite',
                     }}
                   >
                     {feature.icon}
                   </Avatar>
-                  <Typography 
-                    variant="h6" 
+                  <Typography
+                    variant="h6"
                     component="h3"
-                    sx={{ 
+                    sx={{
                       fontWeight: 600,
-                      color: '#1e293b',
+                      color: '#ffffff',
                       mb: 1,
+                      textShadow: `0 0 10px ${feature.color === 'primary' ? '#00d4ff' : feature.color === 'secondary' ? '#9d4edd' : feature.color === 'success' ? '#00ff88' : '#ff0080'}80`,
                     }}
                   >
                     {feature.title}
                   </Typography>
-                  <Typography 
-                    color="text.secondary"
-                    sx={{ 
+                  <Typography
+                    sx={{
                       fontSize: '0.9rem',
                       lineHeight: 1.5,
+                      color: '#b0b0b0',
                     }}
                   >
                     {feature.description}
@@ -608,13 +692,17 @@ const Home = () => {
                   <Button
                     variant="outlined"
                     size="small"
-                    sx={{ 
+                    sx={{
                       mt: 2,
-                      color: `${feature.color}.main`,
-                      borderColor: `${feature.color}.main`,
+                      color: feature.color === 'primary' ? '#00d4ff' : feature.color === 'secondary' ? '#9d4edd' : feature.color === 'success' ? '#00ff88' : '#ff0080',
+                      borderColor: feature.color === 'primary' ? '#00d4ff' : feature.color === 'secondary' ? '#9d4edd' : feature.color === 'success' ? '#00ff88' : '#ff0080',
+                      background: `${feature.color === 'primary' ? '#00d4ff' : feature.color === 'secondary' ? '#9d4edd' : feature.color === 'success' ? '#00ff88' : '#ff0080'}10`,
+                      backdropFilter: 'blur(10px)',
                       '&:hover': {
-                        borderColor: `${feature.color}.dark`,
-                        backgroundColor: `${feature.color}.light`,
+                        borderColor: feature.color === 'primary' ? '#00d4ff' : feature.color === 'secondary' ? '#9d4edd' : feature.color === 'success' ? '#00ff88' : '#ff0080',
+                        background: `${feature.color === 'primary' ? '#00d4ff' : feature.color === 'secondary' ? '#9d4edd' : feature.color === 'success' ? '#00ff88' : '#ff0080'}20`,
+                        boxShadow: `0 0 20px ${feature.color === 'primary' ? '#00d4ff' : feature.color === 'secondary' ? '#9d4edd' : feature.color === 'success' ? '#00ff88' : '#ff0080'}50`,
+                        transform: 'scale(1.05)',
                       },
                     }}
                   >
@@ -626,6 +714,9 @@ const Home = () => {
           </Grid>
         </Box>
       </Container>
+
+      {/* Innovation Features Section */}
+      <InnovationFeatures />
 
       {/* Service Details Dialog */}
       <Dialog 
@@ -806,6 +897,4 @@ const Home = () => {
       </Snackbar>
     </Box>
   );
-};
-
-export default Home; 
+}

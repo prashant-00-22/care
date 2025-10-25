@@ -9,6 +9,9 @@ import {
   Box,
   TextField,
   InputAdornment,
+  Chip,
+  LinearProgress,
+  Divider,
 } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
@@ -55,98 +58,131 @@ const Hospitals = () => {
 
   return (
     <Container maxWidth="lg">
-      <Box sx={{ mt: 8, mb: 6 }}>
-        <Typography variant="h3" component="h1" gutterBottom>
-          Nearby Hospitals
-        </Typography>
-        <Typography variant="h6" color="text.secondary" paragraph>
-          Find the closest medical facilities in your area
-        </Typography>
-
-        <TextField
-          fullWidth
-          variant="outlined"
-          placeholder="Search hospitals or specialties..."
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          sx={{ mb: 4 }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon />
-              </InputAdornment>
-            ),
+      <Box sx={{ mt: 6, mb: 6 }}>
+        <Box
+          sx={{
+            px: 3,
+            py: 6,
+            mb: 4,
+            borderRadius: 4,
+            background: 'linear-gradient(135deg, rgba(25,118,210,0.12) 0%, rgba(156,39,176,0.10) 100%)',
+            border: '1px solid',
+            borderColor: 'divider',
           }}
-        />
+        >
+          <Typography variant="h3" component="h1" sx={{ fontWeight: 700 }} gutterBottom>
+            Nearby Hospitals
+          </Typography>
+          <Typography variant="h6" color="text.secondary" paragraph>
+            Discover trusted medical facilities around you. Search by name or specialty.
+          </Typography>
+
+          <TextField
+            fullWidth
+            variant="outlined"
+            placeholder="Search hospitals or specialties..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            sx={{
+              mt: 2,
+              '& .MuiOutlinedInput-root': {
+                borderRadius: 3,
+                boxShadow: (theme) => theme.shadows[1],
+                backgroundColor: 'background.paper',
+              },
+            }}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon />
+                </InputAdornment>
+              ),
+            }}
+          />
+        </Box>
 
         <Grid container spacing={3}>
-          {filteredHospitals.map((hospital, index) => (
-            <Grid item xs={12} md={6} lg={4} key={index}>
-              <Card>
-                <CardContent>
-                  <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-                    <LocalHospitalIcon sx={{ fontSize: 40, color: 'primary.main', mr: 2 }} />
-                    <Typography variant="h5" component="h2">
-                      {hospital.name}
-                    </Typography>
-                  </Box>
-                  
-                  <Box sx={{ mb: 2 }}>
-                    <Typography variant="subtitle1" color="primary">
-                      {hospital.distance} away
-                    </Typography>
-                  </Box>
-
-                  <Box sx={{ mb: 2 }}>
-                    <Typography variant="body2" sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
-                      <LocationOnIcon sx={{ mr: 1, fontSize: 20 }} />
-                      {hospital.address}
-                    </Typography>
-                    <Typography variant="body2" sx={{ display: 'flex', alignItems: 'center' }}>
-                      <PhoneIcon sx={{ mr: 1, fontSize: 20 }} />
-                      {hospital.phone}
-                    </Typography>
-                  </Box>
-
-                  <Box sx={{ mb: 2 }}>
-                    <Typography variant="subtitle2" gutterBottom>
-                      Specialties:
-                    </Typography>
-                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-                      {hospital.specialties.map((specialty, idx) => (
-                        <Typography
-                          key={idx}
-                          variant="body2"
-                          sx={{
-                            backgroundColor: 'primary.light',
-                            color: 'primary.contrastText',
-                            px: 1,
-                            py: 0.5,
-                            borderRadius: 1,
-                          }}
-                        >
-                          {specialty}
+          {filteredHospitals.map((hospital, index) => {
+            const capacityNumber = Number(hospital.capacity.replace('%', ''));
+            const capacityColor = capacityNumber > 80 ? 'error' : capacityNumber > 60 ? 'warning' : 'success';
+            return (
+              <Grid item xs={12} md={6} lg={4} key={index}>
+                <Card
+                  sx={{
+                    height: '100%',
+                    borderRadius: 3,
+                    border: '1px solid',
+                    borderColor: 'divider',
+                    backgroundColor: 'rgba(255,255,255,0.7)',
+                    backdropFilter: 'blur(8px)',
+                    transition: 'transform 220ms ease, box-shadow 220ms ease',
+                    boxShadow: (theme) => theme.shadows[1],
+                    '&:hover': {
+                      transform: 'translateY(-6px)',
+                      boxShadow: (theme) => theme.shadows[6],
+                    },
+                  }}
+                >
+                  <CardContent>
+                    <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+                      <LocalHospitalIcon sx={{ fontSize: 40, color: 'primary.main', mr: 2 }} />
+                      <Box>
+                        <Typography variant="h5" component="h2" sx={{ fontWeight: 600 }}>
+                          {hospital.name}
                         </Typography>
-                      ))}
+                        <Typography variant="subtitle2" color="primary">{hospital.distance} away</Typography>
+                      </Box>
                     </Box>
-                  </Box>
 
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Typography variant="body2" color="text.secondary">
-                      Emergency Room Capacity: {hospital.capacity}
-                    </Typography>
-                    <Button
-                      variant="contained"
-                      color="primary"
-                      size="small"
-                    >
-                      Get Directions
-                    </Button>
-                  </Box>
-                </CardContent>
-              </Card>
-            </Grid>
-          ))}
+                    <Box sx={{ mb: 2 }}>
+                      <Typography variant="body2" sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                        <LocationOnIcon sx={{ mr: 1, fontSize: 20 }} />
+                        {hospital.address}
+                      </Typography>
+                      <Typography variant="body2" sx={{ display: 'flex', alignItems: 'center' }}>
+                        <PhoneIcon sx={{ mr: 1, fontSize: 20 }} />
+                        {hospital.phone}
+                      </Typography>
+                    </Box>
+
+                    <Divider sx={{ my: 2 }} />
+
+                    <Box sx={{ mb: 2 }}>
+                      <Typography variant="subtitle2" gutterBottom>
+                        Specialties
+                      </Typography>
+                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                        {hospital.specialties.map((specialty, idx) => (
+                          <Chip key={idx} label={specialty} color="primary" variant="outlined" size="small" />
+                        ))}
+                      </Box>
+                    </Box>
+
+                    <Box sx={{ mb: 2 }}>
+                      <Typography variant="caption" color="text.secondary">
+                        Emergency Room Capacity
+                      </Typography>
+                      <LinearProgress
+                        variant="determinate"
+                        value={capacityNumber}
+                        color={capacityColor as any}
+                        sx={{ mt: 0.5, height: 8, borderRadius: 999 }}
+                      />
+                      <Typography variant="body2" sx={{ mt: 0.5 }}>
+                        {hospital.capacity} occupied
+                      </Typography>
+                    </Box>
+
+                    <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+                      <Button variant="contained" color="primary" size="small">
+                        Get Directions
+                      </Button>
+                    </Box>
+                  </CardContent>
+                </Card>
+              </Grid>
+            );
+          })}
         </Grid>
       </Box>
     </Container>

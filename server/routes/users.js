@@ -291,4 +291,32 @@ router.put('/deactivate', auth, async (req, res) => {
   }
 });
 
+// Update SOS settings
+router.put('/sos-settings', auth, async (req, res) => {
+  try {
+    const { sosSettings } = req.body;
+
+    const user = await User.findById(req.user.userId);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    // Update user's SOS settings
+    if (!user.preferences) {
+      user.preferences = {};
+    }
+    user.preferences.sosSettings = sosSettings;
+
+    await user.save();
+
+    res.json({
+      message: 'SOS settings updated successfully',
+      sosSettings: user.preferences.sosSettings
+    });
+  } catch (error) {
+    console.error('Update SOS settings error:', error);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
 module.exports = router; 

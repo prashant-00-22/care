@@ -1,5 +1,5 @@
 import React from 'react';
-import { AppBar, Toolbar, Typography, Button, Box, Menu, MenuItem, IconButton, Avatar, Chip } from '@mui/material';
+import { AppBar, Toolbar, Typography, Button, Box, Menu, MenuItem, IconButton, Chip } from '@mui/material';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
@@ -10,11 +10,13 @@ import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import PersonIcon from '@mui/icons-material/Person';
 import BloodtypeIcon from '@mui/icons-material/Bloodtype';
-import LocationOnIcon from '@mui/icons-material/LocationOn';
+
 import RouteIcon from '@mui/icons-material/Route';
+import SecurityIcon from '@mui/icons-material/Security';
 import { useAuth } from '../contexts/AuthContext';
 
-const Navbar = () => {
+
+ export default function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
@@ -34,19 +36,16 @@ const Navbar = () => {
   };
 
   return (
-    <AppBar position="static" elevation={0}>
+    <AppBar position="static" elevation={2} sx={{ backgroundColor: 'primary.main' }}>
       <Toolbar sx={{ px: 3, py: 1 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', mr: 4 }}>
-          <LocalHospitalIcon sx={{ mr: 1, fontSize: 32 }} />
-          <Typography 
-            variant="h5" 
-            component="div" 
-            sx={{ 
+          <LocalHospitalIcon sx={{ mr: 1, fontSize: 32, color: 'white' }} />
+          <Typography
+            variant="h5"
+            component="div"
+            sx={{
               fontWeight: 700,
-              background: 'linear-gradient(45deg, #ffffff 30%, #e3f2fd 90%)',
-              backgroundClip: 'text',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
+              color: 'white',
             }}
           >
             Care Circle
@@ -63,7 +62,7 @@ const Navbar = () => {
               px: 2,
               py: 1,
               '&:hover': {
-                backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                backgroundColor: 'rgba(66, 66, 66, 0.1)',
                 transform: 'translateY(-1px)',
               },
             }}
@@ -160,9 +159,9 @@ const Navbar = () => {
               </Button>
               <Button
                 color="inherit"
-                startIcon={<LocationOnIcon />}
+                startIcon={<RouteIcon />}
                 component={RouterLink}
-                to="/tracking"
+                to="/live-tracking-test"
                 sx={{
                   borderRadius: 2,
                   px: 2,
@@ -173,7 +172,7 @@ const Navbar = () => {
                   },
                 }}
               >
-                Live Tracking
+                Track Response
               </Button>
               <Button
                 color="inherit"
@@ -191,6 +190,40 @@ const Navbar = () => {
                 }}
               >
                 History
+              </Button>
+              <Button
+                color="inherit"
+                startIcon={<SecurityIcon />}
+                component={RouterLink}
+                to="/advanced-security"
+                sx={{
+                  borderRadius: 2,
+                  px: 2,
+                  py: 1,
+                  '&:hover': {
+                    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                    transform: 'translateY(-1px)',
+                  },
+                }}
+              >
+                Advanced Security
+              </Button>
+              <Button
+                color="inherit"
+                startIcon={<SecurityIcon />}
+                component={RouterLink}
+                to="/enterprise-security"
+                sx={{
+                  borderRadius: 2,
+                  px: 2,
+                  py: 1,
+                  '&:hover': {
+                    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                    transform: 'translateY(-1px)',
+                  },
+                }}
+              >
+                Enterprise Security
               </Button>
             </>
           )}
@@ -282,15 +315,13 @@ const Navbar = () => {
             component={RouterLink}
             to="/emergency"
             sx={{
-              backgroundColor: '#dc2626', 
               borderRadius: 3,
               px: 3,
               py: 1.5,
               fontWeight: 600,
-              boxShadow: '0 4px 6px -1px rgba(220, 38, 38, 0.3)',
+              boxShadow: '0 4px 6px rgba(211, 47, 47, 0.3)',
               '&:hover': {
-                backgroundColor: '#b91c1c',
-                boxShadow: '0 10px 15px -3px rgba(220, 38, 38, 0.4)',
+                boxShadow: '0 6px 12px rgba(211, 47, 47, 0.4)',
                 transform: 'translateY(-2px)',
               },
             }}
@@ -298,17 +329,22 @@ const Navbar = () => {
             SOS
           </Button>
           
+          
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             {user && (
               <Chip
                 label={`${user.firstName} ${user.lastName}`}
                 size="small"
                 sx={{
-                  backgroundColor: 'rgba(255, 255, 255, 0.2)',
-                  color: 'white',
+                  background: 'rgba(0, 212, 255, 0.1)',
+                  border: '1px solid rgba(0, 212, 255, 0.3)',
+                  color: '#00d4ff',
                   fontWeight: 600,
+                  textShadow: '0 0 5px #00d4ff',
                   '&:hover': {
-                    backgroundColor: 'rgba(255, 255, 255, 0.3)',
+                    background: 'rgba(0, 212, 255, 0.2)',
+                    border: '1px solid rgba(0, 212, 255, 0.5)',
+                    boxShadow: '0 0 10px rgba(0, 212, 255, 0.3)',
                   },
                 }}
               />
@@ -319,11 +355,14 @@ const Navbar = () => {
               aria-controls="menu-appbar"
               aria-haspopup="true"
               onClick={handleMenu}
-              color="inherit"
               sx={{
-                backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                color: '#00d4ff',
+                background: 'rgba(0, 212, 255, 0.1)',
+                border: '1px solid rgba(0, 212, 255, 0.3)',
                 '&:hover': {
-                  backgroundColor: 'rgba(255, 255, 255, 0.2)',
+                  background: 'rgba(0, 212, 255, 0.2)',
+                  border: '1px solid rgba(0, 212, 255, 0.5)',
+                  boxShadow: '0 0 15px rgba(0, 212, 255, 0.3)',
                   transform: 'scale(1.05)',
                 },
               }}
@@ -386,6 +425,4 @@ const Navbar = () => {
       </Toolbar>
     </AppBar>
   );
-};
-
-export default Navbar; 
+}

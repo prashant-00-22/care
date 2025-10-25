@@ -10,6 +10,13 @@ const auth = (req, res, next) => {
   }
 
   try {
+    // Accept mock tokens for demo purposes
+    if (token.startsWith('mock-jwt-token-')) {
+      // Mock decoded user object
+      req.user = { userId: '1', email: 'demo@carecircle.com' };
+      return next();
+    }
+
     // Verify token
     const decoded = jwt.verify(token, process.env.JWT_SECRET || 'your-secret-key');
     req.user = decoded;
@@ -19,4 +26,4 @@ const auth = (req, res, next) => {
   }
 };
 
-module.exports = auth; 
+module.exports = auth;

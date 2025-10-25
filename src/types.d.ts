@@ -1,30 +1,62 @@
-declare module './pages/Emergency' {
-  const Emergency: React.FC;
-  export default Emergency;
+// Type declarations for the Care Circle application
+
+// Security-related types
+export interface SecurityFeature {
+  id: string;
+  title: string;
+  description: string;
+  icon: React.ReactNode;
+  color: string;
+  gradient: string;
+  features: string[];
+  stats: Record<string, string>;
+  enabled: boolean;
+  toggle: (enabled: boolean) => void;
 }
 
-declare module './pages/Hospitals' {
-  const Hospitals: React.FC;
-  export default Hospitals;
+export interface SecurityMetric {
+  title: string;
+  value: string;
+  description: string;
+  color: string;
+  icon: React.ReactNode;
 }
 
-declare module './pages/Profile' {
-  const Profile: React.FC;
-  export default Profile;
+export interface SecurityStep {
+  label: string;
+  description: string;
+  icon: React.ReactNode;
+  details: string[];
 }
 
-declare module './pages/Home' {
-  const Home: React.FC;
-  export default Home;
+export interface EncryptionConfig {
+  algorithm: string;
+  keySize: number;
+  mode: string;
+  padding: string;
 }
 
-declare module './components/Navbar' {
-  const Navbar: React.FC;
-  export default Navbar;
+export interface BlockchainConfig {
+  network: string;
+  consensus: string;
+  nodes: number;
+  smartContracts: string[];
 }
 
-declare module './reportWebVitals' {
-  import { ReportHandler } from 'web-vitals';
-  const reportWebVitals: (onPerfEntry?: ReportHandler) => void;
-  export default reportWebVitals;
+export interface HIPAACompliance {
+  privacyRule: boolean;
+  securityRule: boolean;
+  breachNotification: boolean;
+  businessAssociateAgreements: boolean;
+  riskAssessment: boolean;
+  incidentResponse: boolean;
+}
+
+export interface PrivacySettings {
+  dataAnonymization: boolean;
+  consentManagement: boolean;
+  rightToBeForgotten: boolean;
+  dataMinimization: boolean;
+  privacyByDesign: boolean;
+  transparentPractices: boolean;
 } 

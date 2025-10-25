@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
@@ -23,26 +23,52 @@ import HospitalDashboard from './pages/HospitalDashboard';
 import AmbulanceDashboard from './pages/AmbulanceDashboard';
 import AmbulanceRequestDashboard from './pages/AmbulanceRequestDashboard';
 import AmbulanceRouteDashboard from './pages/AmbulanceRouteDashboard';
+import AILab from './pages/AILab';
+import AdvancedSecurity from './pages/AdvancedSecurity';
+import EnterpriseSecurity from './pages/EnterpriseSecurity';
+import PrototypeTracking from './pages/PrototypeTracking';
+import LiveTrackingTest from './pages/LiveTrackingTest';
 
 const theme = createTheme({
   palette: {
+    mode: 'light',
     primary: {
-      main: '#2563eb', // Modern blue
-      light: '#3b82f6',
-      dark: '#1d4ed8',
+      main: '#1976d2', // Professional blue
+      light: '#42a5f5',
+      dark: '#1565c0',
     },
     secondary: {
-      main: '#dc2626', // Emergency red
-      light: '#ef4444',
-      dark: '#b91c1c',
+      main: '#388e3c', // Healthcare green
+      light: '#4caf50',
+      dark: '#2e7d32',
     },
     background: {
-      default: '#f8fafc', // Light gray
+      default: '#f8f9fa', // Clean light gray
       paper: '#ffffff',
     },
     text: {
-      primary: '#1e293b',
-      secondary: '#64748b',
+      primary: '#212121',
+      secondary: '#616161',
+    },
+    error: {
+      main: '#d32f2f', // Medical red
+      light: '#ef5350',
+      dark: '#c62828',
+    },
+    warning: {
+      main: '#f57c00', // Alert orange
+      light: '#ffb74d',
+      dark: '#ef6c00',
+    },
+    success: {
+      main: '#2e7d32', // Success green
+      light: '#4caf50',
+      dark: '#1b5e20',
+    },
+    info: {
+      main: '#0288d1', // Info blue
+      light: '#4fc3f7',
+      dark: '#01579b',
     },
   },
   typography: {
@@ -76,12 +102,12 @@ const theme = createTheme({
         root: {
           borderRadius: 8,
           padding: '10px 24px',
-          fontSize: '0.875rem',
-          fontWeight: 600,
+          fontSize: '0.9rem',
+          fontWeight: 500,
           textTransform: 'none',
-          boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)',
+          boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
           '&:hover': {
-            boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+            boxShadow: '0 4px 8px rgba(0,0,0,0.15)',
             transform: 'translateY(-1px)',
           },
         },
@@ -90,19 +116,21 @@ const theme = createTheme({
     MuiPaper: {
       styleOverrides: {
         root: {
-          boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)',
+          background: '#ffffff',
+          boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
         },
       },
     },
     MuiCard: {
       styleOverrides: {
         root: {
-          borderRadius: 16,
-          boxShadow: '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)',
+          borderRadius: 12,
+          background: '#ffffff',
+          boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
           '&:hover': {
-            boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+            boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
             transform: 'translateY(-2px)',
-            transition: 'all 0.3s ease-in-out',
+            transition: 'all 0.2s ease-in-out',
           },
         },
       },
@@ -112,11 +140,12 @@ const theme = createTheme({
         root: {
           '& .MuiOutlinedInput-root': {
             borderRadius: 8,
+            background: '#ffffff',
             '&:hover .MuiOutlinedInput-notchedOutline': {
-              borderColor: '#3b82f6',
+              borderColor: '#424242',
             },
             '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-              borderColor: '#2563eb',
+              borderColor: '#424242',
               borderWidth: '2px',
             },
           },
@@ -126,8 +155,8 @@ const theme = createTheme({
     MuiAppBar: {
       styleOverrides: {
         root: {
-          background: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
-          boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+          background: '#ffffff',
+          boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
         },
       },
     },
@@ -244,8 +273,53 @@ function App() {
                 </>
               </ProtectedRoute>
             } />
+            <Route path="/ai-lab" element={
+              <ProtectedRoute>
+                <>
+                  <Navbar />
+                  <AILab />
+                </>
+              </ProtectedRoute>
+            } />
+            <Route path="/advanced-security" element={
+              <ProtectedRoute>
+                <>
+                  <Navbar />
+                  <AdvancedSecurity />
+                </>
+              </ProtectedRoute>
+            } />
+            <Route path="/enterprise-security" element={
+              <ProtectedRoute>
+                <>
+                  <Navbar />
+                  <EnterpriseSecurity />
+                </>
+              </ProtectedRoute>
+            } />
+            <Route path="/live-tracking-test" element={
+              <ProtectedRoute>
+                <>
+                  <Navbar />
+                  <LiveTrackingTest />
+                </>
+              </ProtectedRoute>
+            } />
+            <Route path="/track-response" element={
+              <ProtectedRoute>
+                <>
+                  <Navbar />
+                  <LiveTrackingTest />
+                </>
+              </ProtectedRoute>
+            } />
             <Route path="/register-hospital" element={<RegisterHospital />} />
             <Route path="/register-ambulance" element={<RegisterAmbulance />} />
+            <Route path="/tracking/:emergencyId" element={
+              <ProtectedRoute>
+                <PrototypeTracking />
+              </ProtectedRoute>
+            } />
             <Route path="/hospital-dashboard" element={
               <ProtectedRoute>
                 <>
@@ -285,4 +359,4 @@ function App() {
   );
 }
 
-export default App; 
+export default App;
