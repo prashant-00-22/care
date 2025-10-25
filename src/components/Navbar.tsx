@@ -328,7 +328,26 @@ import { useAuth } from '../contexts/AuthContext';
           >
             SOS
           </Button>
-          
+          <Button
+            variant="outlined"
+            color="inherit"
+            startIcon={<WarningIcon />}
+            component={RouterLink}
+            to="/emergency-shortcut"
+            sx={{
+              borderRadius: 3,
+              px: 2,
+              py: 1,
+              fontWeight: 500,
+              borderColor: 'rgba(255, 255, 255, 0.5)',
+              '&:hover': {
+                borderColor: 'rgba(255, 255, 255, 0.8)',
+                backgroundColor: 'rgba(255, 255, 255, 0.1)',
+              },
+            }}
+          >
+            Install SOS
+          </Button>
           
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             {user && (

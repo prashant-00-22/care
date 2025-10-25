@@ -28,6 +28,7 @@ import AdvancedSecurity from './pages/AdvancedSecurity';
 import EnterpriseSecurity from './pages/EnterpriseSecurity';
 import PrototypeTracking from './pages/PrototypeTracking';
 import LiveTrackingTest from './pages/LiveTrackingTest';
+import EmergencyShortcut from './pages/EmergencyShortcut';
 
 const theme = createTheme({
   palette: {
@@ -302,6 +303,14 @@ function App() {
                 <>
                   <Navbar />
                   <LiveTrackingTest />
+                </>
+              </ProtectedRoute>
+            } />
+            <Route path="/emergency-shortcut" element={
+              <ProtectedRoute>
+                <>
+                  <Navbar />
+                  <EmergencyShortcut />
                 </>
               </ProtectedRoute>
             } />

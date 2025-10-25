@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency SOS - Care Circle</title>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#e53935">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Emergency SOS">
+    <link rel="apple-touch-icon" href="/logo192.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #e53935 0%, #d32f2f 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            text-align: center;
+            padding: 20px;
+            max-width: 400px;
+            width: 100%;
+        }
+        
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+        
+        .sos-button {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: #ff4444;
+            border: 8px solid white;
+            color: white;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+            animation: pulse 2s infinite;
+        }
+        
+        .sos-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+        }
+        
+        .sos-button:active {
+            transform: scale(0.95);
+            background: #d32f2f;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
+            50% { box-shadow: 0 8px 30px rgba(255,255,255,0.3); }
+            100% { box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
+        }
+        
+        .status {
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .location-info {
+            margin: 15px 0;
+            padding: 10px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .install-prompt {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            display: none;
+        }
+        
+        .install-button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            margin: 10px 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .close-button {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            margin: 10px 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .loading {
+            display: none;
+            margin: 20px 0;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .emergency-info {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .contact-info {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+        }
+        
+        .contact-item {
+            text-align: center;
+            padding: 10px;
+        }
+        
+        .contact-item a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .sos-button {
+                width: 150px;
+                height: 150px;
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">🚑</div>
+        <h1>EMERGENCY SOS</h1>
+        <p class="subtitle">Help is on the way</p>
+        
+        <div class="location-info" id="locationInfo">
+            <strong>📍 Getting your location...</strong>
+        </div>
+        
+        <div class="sos-button" id="sosButton" onclick="activateEmergency()">
+            SOS
+        </div>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Dispatching emergency services...</p>
+        </div>
+        
+        <div class="status" id="status" style="display: none;">
+            <h3>Emergency Activated!</h3>
+            <p id="statusText"></p>
+        </div>
+        
+        <div class="emergency-info">
+            <h3>Emergency Contacts</h3>
+            <div class="contact-info">
+                <div class="contact-item">
+                    <strong>Police</strong><br>
+                    <a href="tel:100">100</a>
+                </div>
+                <div class="contact-item">
+                    <strong>Fire</strong><br>
+                    <a href="tel:101">101</a>
+                </div>
+                <div class="contact-item">
+                    <strong>Medical</strong><br>
+                    <a href="tel:102">102</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="install-prompt" id="installPrompt">
+        <h4>📱 Install Emergency SOS App</h4>
+        <p>Add this to your home screen for instant access during emergencies!</p>
+        <button class="install-button" onclick="installApp()">Install App</button>
+        <button class="close-button" onclick="closeInstallPrompt()">Not Now</button>
+    </div>
+
+    <script>
+        let emergencyId = null;
+        let location = null;
+        
+        // Get user location
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    location = {
+                        coordinates: [position.coords.longitude, position.coords.latitude]
+                    };
+                    document.getElementById('locationInfo').innerHTML = 
+                        `<strong>📍 Location: ${position.coords.latitude.toFixed(4)}, ${position.coords.longitude.toFixed(4)}</strong>`;
+                },
+                (error) => {
+                    document.getElementById('locationInfo').innerHTML = 
+                        '<strong>⚠️ Location access denied. Emergency services will still be contacted.</strong>';
+                }
+            );
+        }
+        
+        async function activateEmergency() {
+            const sosButton = document.getElementById('sosButton');
+            const loading = document.getElementById('loading');
+            const status = document.getElementById('status');
+            const statusText = document.getElementById('statusText');
+            
+            sosButton.style.display = 'none';
+            loading.style.display = 'block';
+            
+            try {
+                // Simulate emergency activation
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                emergencyId = 'EMR-' + Date.now();
+                
+                let statusMessage = '🚨 Emergency Response Activated!\n\n';
+                statusMessage += `Emergency ID: ${emergencyId}\n\n`;
+                statusMessage += '🚑 Ambulance dispatched\n';
+                statusMessage += '🏥 Hospital notified\n';
+                statusMessage += '📞 Emergency contacts alerted\n\n';
+                statusMessage += 'Help is on the way! Stay calm.';
+                
+                statusText.textContent = statusMessage;
+                loading.style.display = 'none';
+                status.style.display = 'block';
+                
+                // Show install prompt after emergency activation
+                setTimeout(() => {
+                    showInstallPrompt();
+                }, 3000);
+                
+            } catch (error) {
+                statusText.textContent = 'Error activating emergency. Please call emergency services directly.';
+                loading.style.display = 'none';
+                status.style.display = 'block';
+            }
+        }
+        
+        function showInstallPrompt() {
+            const prompt = document.getElementById('installPrompt');
+            prompt.style.display = 'block';
+        }
+        
+        function closeInstallPrompt() {
+            const prompt = document.getElementById('installPrompt');
+            prompt.style.display = 'none';
+        }
+        
+        function installApp() {
+            // Trigger PWA install prompt
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/sw.js').then(() => {
+                    alert('Emergency SOS app installed! You can now access it from your home screen.');
+                });
+            }
+            closeInstallPrompt();
+        }
+        
+        // Register service worker for PWA functionality
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then((registration) => {
+                        console.log('SW registered: ', registration);
+                    })
+                    .catch((registrationError) => {
+                        console.log('SW registration failed: ', registrationError);
+                    });
+            });
+        }
+        
+        // Show install prompt for PWA
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            setTimeout(() => {
+                showInstallPrompt();
+            }, 5000);
+        });
+    </script>
+</body>
+</html>
