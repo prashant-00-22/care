@@ -154,11 +154,36 @@ const RegisterHospital = () => {
 
     setLoading(true);
     try {
-      // Mock registration - in real app, this would be a server call
-      console.log('Hospital registration data:', formData);
+      const payload = {
+        email: formData.email,
+        password: formData.password,
+        name: formData.name,
+        type: formData.type,
+        phone: formData.phone,
+        emergencyPhone: formData.emergencyPhone,
+        website: formData.website,
+        address: formData.address,
+        specialties: formData.specialties,
+        emergencyServices: formData.emergencyServices,
+        capacity: formData.capacity,
+        insurance: formData.insurance,
+      };
+
+      const res = await fetch('http://localhost:5000/api/hospitals/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data?.error || data?.message || 'Registration failed');
+        return;
+      }
+
       navigate('/login');
     } catch (error: any) {
-      setError(error.response?.data?.error || 'Registration failed');
+      setError(error?.message || 'Registration failed');
     } finally {
       setLoading(false);
     }

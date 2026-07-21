@@ -287,9 +287,9 @@ const EnhancedSOSButton: React.FC<SOSButtonProps> = ({
     try {
       if (isAuthenticated && user) {
         // Load user's emergency contacts and preferences
-        const response = await axios.get(`${process.env.REACT_APP_API_URL || 'http://localhost:5000'}/api/users/profile`, {
+        const response = await axios.get(`http://localhost:5000/api/users/profile`, {
           headers: {
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
+            Authorization: `Bearer ${sessionStorage.getItem('token')}`
           },
           timeout: 5000
         });
