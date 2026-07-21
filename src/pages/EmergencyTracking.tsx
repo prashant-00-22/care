@@ -39,6 +39,7 @@ import {
   Timeline as TimelineIcon,
 } from '@mui/icons-material';
 import axios from 'axios';
+
 import LiveAmbulanceTracking from '../components/LiveAmbulanceTracking';
 
 interface TrackingData {
@@ -112,12 +113,7 @@ const EmergencyTracking = () => {
       if (!emergencyId) return;
       
       const response = await axios.get(
-        `${process.env.REACT_APP_API_URL || 'http://localhost:5000'}/api/emergency/${emergencyId}`,
-        {
-          headers: {
-            'Authorization': `Bearer ${localStorage.getItem('token')}`
-          }
-        }
+        `http://localhost:5000/api/emergency/${emergencyId}`
       );
       
       setTrackingData(response.data as TrackingData);
@@ -134,10 +130,10 @@ const EmergencyTracking = () => {
       if (!emergencyId) {
         try {
           const response = await axios.get(
-            `${process.env.REACT_APP_API_URL || 'http://localhost:5000'}/api/emergency/user/active`,
+            `http://localhost:5000/api/emergency/user/active`,
             {
               headers: {
-                'Authorization': `Bearer ${localStorage.getItem('token')}`
+                Authorization: `Bearer ${sessionStorage.getItem('token')}`
               }
             }
           );

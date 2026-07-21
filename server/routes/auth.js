@@ -4,6 +4,24 @@ const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const auth = require('../middleware/auth');
 
+const setTokenCookie = (res, token) => {
+  res.cookie('token', token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  });
+};
+
+const clearTokenCookie = (res) => {
+  res.clearCookie('token', {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+  });
+};
+
+
 const router = express.Router();
 
 // Register new user
@@ -38,24 +56,38 @@ router.post('/register', async (req, res) => {
       emergencyContacts: emergencyContacts || []
     });
 
-    await user.save();
+    // Validate explicitly so Mongoose validation errors don't get masked.
+    try {
+      await user.validate();
+      await user.save();
+    } catch (validationErr) {
+      console.error('Registration validation error:', validationErr);
+      return res.status(400).json({
+        error: validationErr?.message || 'Invalid registration data',
+        details: validationErr,
+      });
+    }
 
     // Generate JWT token
+
     const token = jwt.sign(
       { userId: user._id },
       process.env.JWT_SECRET || 'your-secret-key',
       { expiresIn: '7d' }
     );
 
+    // Set HttpOnly cookie
+    setTokenCookie(res, token);
+
     res.status(201).json({
       message: 'User registered successfully',
-      token,
       user: {
         id: user._id,
         email: user.email,
         firstName: user.firstName,
         lastName: user.lastName,
-        phone: user.phone
+        phone: user.phone,
+        userType: user.userType,
       }
     });
   } catch (error) {
@@ -92,15 +124,18 @@ router.post('/login', async (req, res) => {
       { expiresIn: '7d' }
     );
 
+    // Set HttpOnly cookie
+    setTokenCookie(res, token);
+
     res.json({
       message: 'Login successful',
-      token,
       user: {
         id: user._id,
         email: user.email,
         firstName: user.firstName,
         lastName: user.lastName,
-        phone: user.phone
+        phone: user.phone,
+        userType: user.userType,
       }
     });
   } catch (error) {
@@ -209,8 +244,15 @@ router.put('/change-password', auth, async (req, res) => {
   }
 });
 
+// Logout (clear cookie)
+router.post('/logout', (req, res) => {
+  clearTokenCookie(res);
+  return res.json({ message: 'Logged out' });
+});
+
 // Verify token
 router.get('/verify', auth, async (req, res) => {
+
   try {
     const user = await User.findById(req.user.userId).select('-password');
     if (!user) {

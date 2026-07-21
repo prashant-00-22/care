@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
+
   Container,
   Box,
   Typography,
@@ -33,13 +34,33 @@ const Login = () => {
     try {
       await login(email, password);
 
-      // Redirect based on user type
-      if (email === 'hospital@carecircle.com') {
-        navigate('/hospital-dashboard');
-      } else if (email === 'ambulance@carecircle.com') {
-        navigate('/ambulance-routes');
-      } else {
+      // Redirect based on authenticated user role
+      // (User is available from AuthContext once login succeeds)
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const authUser = (window as any).__authUser;
+
+      if (!authUser) {
+        // Fallback: go to home if user info isn't available
         navigate('/');
+        return;
+      }
+
+      switch (authUser.userType) {
+        case 'patient':
+          navigate('/');
+          break;
+        case 'hospital':
+          navigate('/hospital-dashboard');
+          break;
+        case 'ambulance':
+          navigate('/ambulance-routes');
+          break;
+        case 'admin':
+          navigate('/admin-dashboard');
+          break;
+        default:
+          navigate('/');
+          break;
       }
     } catch (error: any) {
       setError(error.response?.data?.error || 'Login failed');

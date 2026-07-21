@@ -1,5 +1,5 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import axios from 'axios';
+import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import { api, getApiErrorMessage } from '../services/api';
 
 interface User {
   id: string;
@@ -7,7 +7,7 @@ interface User {
   firstName: string;
   lastName: string;
   phone: string;
-  userType: 'patient' | 'hospital' | 'ambulance';
+  userType: 'patient' | 'hospital' | 'ambulance' | 'admin';
   bloodType?: string;
   emergencyContacts?: Array<{
     name: string;
@@ -59,186 +59,137 @@ interface AuthProviderProps {
 
 export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(localStorage.getItem('token'));
+  const [token, setToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Set up axios defaults
-  useEffect(() => {
-    if (token) {
-      axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-    } else {
-      delete axios.defaults.headers.common['Authorization'];
-    }
-  }, [token]);
 
-  // Verify token on app load
+  // Restore session on refresh
   useEffect(() => {
-    const verifyToken = async () => {
-      if (token) {
-        try {
-                  // Mock token verification - for demo purposes
-        // In a real app, this would verify with the server
-        if (token.startsWith('mock-jwt-token-')) {
-          // For demo purposes, we'll use a default patient user
-          // In a real app, the token would contain user information
-          const mockUser = {
-            id: '1',
-            email: 'demo@carecircle.com',
-            firstName: 'Demo',
-            lastName: 'Patient',
-            phone: '+1234567890',
-            userType: 'patient' as const,
-            bloodType: 'O+',
-            emergencyContacts: [
-              {
-                name: 'Emergency Contact',
-                phone: '+1987654321',
-                relationship: 'Family',
-                isPrimary: true
-              }
-            ]
-          };
-          setUser(mockUser);
-        } else {
-            throw new Error('Invalid token');
-          }
-        } catch (error) {
-          console.error('Token verification failed:', error);
-          localStorage.removeItem('token');
-          setToken(null);
-          setUser(null);
+    const restore = async () => {
+      try {
+        const res = await api.get('/auth/verify');
+
+        const backendUser = res.data?.user;
+
+        // Backend user shape is Mongo user doc with _id and userType.
+        if (backendUser) {
+          setUser({
+            id: backendUser._id,
+            email: backendUser.email,
+            firstName: backendUser.firstName,
+            lastName: backendUser.lastName,
+            phone: backendUser.phone,
+            userType: backendUser.userType,
+            bloodType: backendUser.bloodType,
+            emergencyContacts: backendUser.emergencyContacts,
+          });
         }
+      } catch (e) {
+        setToken(null);
+        setUser(null);
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
+
     };
 
-    verifyToken();
-  }, [token]);
+    restore();
+  }, []);
 
   const login = async (email: string, password: string) => {
-    try {
-      // Mock authentication - for demo purposes
-      // In a real app, this would be a server call
-      
-      // Demo credentials for different user types
-      const demoCredentials = {
-        'demo@carecircle.com': { password: 'password123', userType: 'patient' as const },
-        'hospital@carecircle.com': { password: 'hospital123', userType: 'hospital' as const },
-        'ambulance@carecircle.com': { password: 'ambulance123', userType: 'ambulance' as const }
-      };
+    const res = await api.post('/auth/login', { email, password });
 
-      const credential = demoCredentials[email as keyof typeof demoCredentials];
-      
-      if (credential && credential.password === password) {
-        let mockUser;
-        
-        switch (credential.userType) {
-          case 'patient':
-            mockUser = {
-              id: '1',
-              email: email,
-              firstName: 'Demo',
-              lastName: 'Patient',
-              phone: '+1234567890',
-              userType: 'patient' as const,
-              bloodType: 'O+',
-              emergencyContacts: [
-                {
-                  name: 'Emergency Contact',
-                  phone: '+1987654321',
-                  relationship: 'Family',
-                  isPrimary: true
-                }
-              ]
-            };
-            break;
-            
-          case 'hospital':
-            mockUser = {
-              id: '2',
-              email: email,
-              firstName: 'City',
-              lastName: 'General Hospital',
-              phone: '+1234567891',
-              userType: 'hospital' as const
-            };
-            break;
-            
-          case 'ambulance':
-            mockUser = {
-              id: '3',
-              email: email,
-              firstName: 'John',
-              lastName: 'Driver',
-              phone: '+1234567892',
-              userType: 'ambulance' as const
-            };
-            break;
-            
-          default:
-            throw new Error('Invalid user type');
-        }
-        
-        const mockToken = 'mock-jwt-token-' + Date.now();
-        
-        localStorage.setItem('token', mockToken);
-        setToken(mockToken);
-        setUser(mockUser);
-      } else {
-        throw new Error('Invalid email or password');
-      }
-    } catch (error) {
-      console.error('Login error:', error);
-      throw error;
+    // Cookie-based auth: token is stored in HttpOnly cookie by backend
+    const backendUser = res.data?.user;
+
+    if (!backendUser) {
+      throw new Error(res.data?.error || 'Login failed');
+    }
+
+    setToken(null);
+
+
+    if (backendUser) {
+      setUser({
+        id: backendUser.id,
+        email: backendUser.email,
+        firstName: backendUser.firstName,
+        lastName: backendUser.lastName,
+        phone: backendUser.phone,
+        userType: backendUser.userType,
+        bloodType: (backendUser as any).bloodType,
+        emergencyContacts: (backendUser as any).emergencyContacts,
+      } as User);
+
     }
   };
+
 
   const register = async (userData: RegisterData) => {
-    try {
-      // Mock registration - for demo purposes
-      // In a real app, this would be a server call
-      const mockUser = {
-        id: '2',
-        email: userData.email,
-        firstName: userData.firstName,
-        lastName: userData.lastName,
-        phone: userData.phone,
-        userType: 'patient' as const,
-        bloodType: userData.bloodType,
-        emergencyContacts: userData.emergencyContacts || []
-      };
-      
-      const mockToken = 'mock-jwt-token-' + Date.now();
-      
-      localStorage.setItem('token', mockToken);
-      setToken(mockToken);
-      setUser(mockUser);
-    } catch (error) {
-      console.error('Registration error:', error);
-      throw error;
+    const res = await api.post('/auth/register', {
+      email: userData.email,
+      password: userData.password,
+      firstName: userData.firstName,
+      lastName: userData.lastName,
+      phone: userData.phone,
+      dateOfBirth: userData.dateOfBirth,
+      bloodType: userData.bloodType,
+      emergencyContacts: userData.emergencyContacts || [],
+    });
+
+    // Cookie-based auth: token is stored in HttpOnly cookie by backend
+    const backendUser = res.data?.user;
+
+    if (!backendUser) {
+      throw new Error(res.data?.error || 'Registration failed');
+    }
+
+    setToken(null);
+
+    if (backendUser) {
+      setUser({
+
+        id: backendUser.id,
+        email: backendUser.email,
+        firstName: backendUser.firstName,
+        lastName: backendUser.lastName,
+        phone: backendUser.phone,
+        userType: backendUser.userType,
+      } as User);
     }
   };
 
+
   const logout = () => {
-    localStorage.removeItem('token');
     setToken(null);
     setUser(null);
-    delete axios.defaults.headers.common['Authorization'];
+    api.post('/auth/logout').catch(() => {});
   };
+
 
   const value: AuthContextType = {
     user,
     token,
-    login,
-    register,
+    login: async (email, password) => {
+      try {
+        await login(email, password);
+      } catch (e) {
+        throw new Error(getApiErrorMessage(e));
+      }
+    },
+    register: async (userData) => {
+      try {
+        await register(userData);
+      } catch (e) {
+        throw new Error(getApiErrorMessage(e));
+      }
+    },
     logout,
     loading,
-    isAuthenticated: !!user && !!token
+    isAuthenticated: !!user,
+
   };
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
-}; 
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+};
+

@@ -12,3 +12,13 @@ coverage/
 npm-cache/
 yarn-cache/
 pnpm-lock.yaml
+
+# Build artifacts and temp files
+build_output.txt
+build_output_full.txt
+server_tmp_err.txt
+server_tmp_out.txt
+ts_build_log.txt
+ts_build_log*.txt
+console.error(e))
+server/node_modules/

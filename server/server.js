@@ -3,6 +3,8 @@ const cors = require('cors');
 const helmet = require('helmet');
 const compression = require('compression');
 const morgan = require('morgan');
+const cookieParser = require('cookie-parser');
+
 const rateLimit = require('express-rate-limit');
 const http = require('http');
 const socketIo = require('socket.io');
@@ -22,8 +24,9 @@ const io = socketIo(server, {
 app.use(helmet());
 app.use(cors({
   origin: process.env.FRONTEND_URL || "http://localhost:3000",
-  credentials: true
+  credentials: true,
 }));
+
 
 // Rate limiting
 const limiter = rateLimit({
@@ -33,8 +36,10 @@ const limiter = rateLimit({
 app.use('/api/', limiter);
 
 // Body parsing middleware
+app.use(cookieParser());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
+
 
 // Compression middleware
 app.use(compression());
@@ -54,6 +59,9 @@ const userRoutes = require('./routes/users');
 const trackingRoutes = require('./routes/tracking');
 const aiRoutes = require('./routes/ai');
 const securityRoutes = require('./routes/security');
+const hospitalRegisterRoutes = require('./routes/hospitalRegister');
+const ambulanceRegisterRoutes = require('./routes/ambulanceRegister');
+
 
 // API routes
 app.use('/api/auth', authRoutes);
@@ -64,6 +72,9 @@ app.use('/api/users', userRoutes);
 app.use('/api/tracking', trackingRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/security', securityRoutes);
+app.use('/api/hospitals', hospitalRegisterRoutes);
+app.use('/api/ambulance', ambulanceRegisterRoutes);
+
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
